@@ -2,9 +2,7 @@ name: Keep Supabase Alive
 
 on:
   schedule:
-    # 3일마다 UTC 00:00 (한국시간 오전 9시)에 자동 실행
     - cron: '0 0 */3 * *'
-  # 필요할 때 수동으로 테스트 실행할 수 있도록 허용
   workflow_dispatch:
 
 jobs:
@@ -13,12 +11,23 @@ jobs:
     steps:
       - name: Ping Supabase REST API
         run: |
-          response=$(curl -s -o /dev/null -w "%{http_code}" \
+          echo "URL length: ${#SUPABASE_URL}"
+          echo "KEY length: ${#SUPABASE_ANON_KEY}"
+          
+          response=$(curl -s -w "\nHTTP_STATUS:%{http_code}" \
             "${{ secrets.SUPABASE_URL }}/rest/v1/gunpla_sync?select=*&limit=1" \
             -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}")
-          echo "HTTP Status: $response"
-          if [ "$response" -ne 200 ]; then
-            echo "Failed to ping Supabase"
+            
+          body=$(echo "$response" | sed '$d')
+          status=$(echo "$response" | tail -n1 | cut -d':' -f2)
+          
+          echo "HTTP Status: $status"
+          echo "Response Body: $body"
+          
+          if [ "$status" -ne 200 ]; then
             exit 1
           fi
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
