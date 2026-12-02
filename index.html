@@ -2851,6 +2851,232 @@ create policy "owner_only_sync" on gunpla_sync
       renderHangar();
     }
 
+    function renderHangar() {
+      document.getElementById('navKitCount').textContent = kits.length;
+      document.getElementById('navDecalCount').textContent = decals.length;
+      const mKit = document.getElementById('mNavKitCount');
+      const mDecal = document.getElementById('mNavDecalCount');
+      if (mKit) mKit.textContent = kits.length;
+      if (mDecal) mDecal.textContent = decals.length;
+
+      const total = kits.length;
+      const done = kits.filter(k => k.status === '완성').length;
+      const wip = kits.filter(k => k.status === '작업중').length;
+      const box = kits.filter(k => k.status === '미개봉').length;
+      const totalPrice = kits.reduce((acc, k) => acc + (Number(k.price) || 0), 0);
+      const rate = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('statTotal').textContent = total + '개';
+      document.getElementById('statTotalPrice').textContent = totalPrice.toLocaleString();
+      document.getElementById('statDone').textContent = done + '개';
+      document.getElementById('statDoneRate').textContent = rate + '%';
+      document.getElementById('statWip').textContent = wip + '개';
+      document.getElementById('statBox').textContent = box + '개';
+
+      document.getElementById('legDone').textContent = done + '개';
+      document.getElementById('legWip').textContent = wip + '개';
+      document.getElementById('legBox').textContent = box + '개';
+
+      document.getElementById('barDone').style.width = (total ? (done / total) * 100 : 0) + '%';
+      document.getElementById('barWip').style.width = (total ? (wip / total) * 100 : 0) + '%';
+      document.getElementById('barBox').style.width = (total ? (box / total) * 100 : 0) + '%';
+
+      const gpGrid = document.getElementById('gradeProgressGrid');
+      gpGrid.innerHTML = GRADE_ONLY.map(g => {
+        const list = kits.filter(k => k.grade === g);
+        const gDone = list.filter(k => k.status === '완성').length;
+        const pct = list.length ? Math.round((gDone / list.length) * 100) : 0;
+        return `
+          <div class="grade-mini-card" onclick="setGradeFilter('${g}')">
+            <div class="grade-mini-top">
+              <span>${g}</span>
+              <span style="color:var(--muted)">${gDone}/${list.length} (${pct}%)</span>
+            </div>
+            <div class="mini-track"><div class="mini-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      const pillRow = document.getElementById('gradePills');
+      pillRow.innerHTML = GRADES.map(g => {
+        const cnt = g === 'ALL' ? kits.length : kits.filter(k => k.grade === g).length;
+        return `<button class="pill ${selectedGrade === g ? 'active' : ''}" onclick="setGradeFilter('${g}')">${g === 'ALL' ? '전체' : g} (${cnt})</button>`;
+      }).join('');
+
+      const q = document.getElementById('kitSearch').value.trim().toLowerCase();
+      const sortBy = document.getElementById('kitSort').value;
+
+      let filtered = kits.filter(k => {
+        if (selectedGrade !== 'ALL' && k.grade !== selectedGrade) return false;
+        if (selectedStatus !== 'ALL' && k.status !== selectedStatus) return false;
+        if (q) {
+          const linkedNames = (k.linkedDecalIds || [])
+            .map(did => decals.find(d => d.id === did))
+            .filter(Boolean)
+            .map(d => `${d.maker} ${d.name}`);
+          const hay = [
+            k.name,
+            k.modelNo,
+            k.series,
+            k.maker,
+            ...(k.paints || []),
+            ...(k.topcoats || []),
+            ...(k.decals || []),
+            ...linkedNames
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sortBy === 'buyDate') filtered.sort((a, b) => (b.buyDate || '').localeCompare(a.buyDate || ''));
+      else if (sortBy === 'doneDate') filtered.sort((a, b) => (b.endDate || '').localeCompare(a.endDate || ''));
+      else if (sortBy === 'priceDesc') filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+      else if (sortBy === 'nameAsc') filtered.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+
+      const grid = document.getElementById('kitGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:48px 20px; color:var(--muted); background:var(--panel); border-radius:14px; border:1px solid var(--border);">조건에 해당하는 건프라 킷이 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(k => {
+        const dImgs = getKitDoneImgs(k);
+        let thumb = '';
+        let photoLabel = '';
+        if (k.status === '완성') {
+          if (dImgs.length > 0) {
+            thumb = dImgs[0];
+            photoLabel = `완성사진 ${dImgs.length}장`;
+          } else {
+            thumb = generateAutoCompletedCover(k);
+            photoLabel = '완성사진 미등록';
+          }
+        } else {
+          thumb = k.boxImg || generateAutoBoxArt(k);
+          photoLabel = k.boxImg ? '박스아트' : 'AUTO COVER';
+        }
+
+        const statusCls = k.status === '완성' ? 's-done' : (k.status === '작업중' ? 's-wip' : 's-box');
+        const paintTags = (k.paints || []).slice(0, 2).map(p => `<span class="tag tag-paint">도료: ${escapeHtml(p)}</span>`).join('');
+        const topcoatTags = (k.topcoats || []).slice(0, 2).map(t => `<span class="tag tag-topcoat">마감: ${escapeHtml(t)}</span>`).join('');
+        const linkedNames = (k.linkedDecalIds || [])
+          .map(did => decals.find(d => d.id === did))
+          .filter(Boolean)
+          .map(d => d.name);
+        const allDecalLabels = [...linkedNames, ...(k.decals || [])];
+        const decalTags = allDecalLabels.slice(0, 2).map(d => `<span class="tag tag-decal">데칼: ${escapeHtml(d)}</span>`).join('');
+
+        const days = calcDurationDays(k.startDate, k.endDate);
+        const scheduleText = (k.startDate || k.endDate)
+          ? `조립: ${k.startDate || '?'} ~ ${k.endDate || '진행중'}${days ? ` (${days}일)` : ''}`
+          : '조립일정 미입력';
+
+        return `
+          <div class="kit-card">
+            <div class="kit-thumb" onclick="openDetailModal('${k.id}')">
+              <img src="${thumb}" alt="${escapeHtml(k.name)}" />
+              <span class="badge-grade g-${k.grade}">${escapeHtml(k.grade)}</span>
+              <span class="badge-status ${statusCls}">${escapeHtml(k.status)}</span>
+              <span class="photo-pill">${photoLabel}</span>
+            </div>
+            <div class="kit-body">
+              <div class="kit-series">${escapeHtml(k.series || '작품 미지정')}${k.modelNo ? ' · ' + escapeHtml(k.modelNo) : ''}</div>
+              <div class="kit-name" onclick="openDetailModal('${k.id}')">${escapeHtml(k.name)}</div>
+              <div class="kit-meta">
+                <span>구입: ${k.buyDate || '-'}</span>
+                <span>${k.price ? Number(k.price).toLocaleString() + '원' : '-'}</span>
+              </div>
+              <div class="kit-dates">
+                <span>🗓️ ${scheduleText}</span>
+              </div>
+              <div class="tag-list">${paintTags}${topcoatTags}${decalTags}</div>
+            </div>
+            <div class="kit-footer">
+              <span style="font-size:11.5px; color:var(--muted)">${escapeHtml(k.maker || '반다이')}</span>
+              <div style="display:flex; gap:6px;">
+                <button class="mini-btn" onclick="openDetailModal('${k.id}')">상세</button>
+                <button class="mini-btn" onclick="openKitModal('${k.id}')">수정</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDecals() {
+      document.getElementById('navDecalCount').textContent = decals.length;
+      const mDecal = document.getElementById('mNavDecalCount');
+      if (mDecal) mDecal.textContent = decals.length;
+
+      document.getElementById('decalTotalTypes').textContent = decals.length;
+      document.getElementById('decalTotalSheets').textContent = decals.reduce((s, d) => s + (Number(d.qty) || 1), 0);
+
+      const makerGrid = document.getElementById('makerSummaryGrid');
+      const allMakers = ['ALL', ...makers];
+      makerGrid.innerHTML = allMakers.map(m => {
+        const list = m === 'ALL' ? decals : decals.filter(d => d.maker === m);
+        const sheets = list.reduce((s, d) => s + (Number(d.qty) || 1), 0);
+        const safeMaker = escapeInlineAttr(m);
+        return `
+          <div class="maker-card ${selectedMaker === m ? 'active' : ''}" onclick="selectedMaker='${safeMaker}'; renderDecals();">
+            <div class="maker-name">${m === 'ALL' ? '전체 제조사' : escapeHtml(m)}</div>
+            <div class="maker-count">${list.length}종 <span style="font-size:12px; color:var(--muted); font-weight:500;">(${sheets}장)</span></div>
+          </div>
+        `;
+      }).join('');
+
+      const locPills = document.getElementById('locationPills');
+      const allLocs = ['ALL', ...locations];
+      locPills.innerHTML = allLocs.map(loc => {
+        const cnt = loc === 'ALL' ? decals.length : decals.filter(d => d.location === loc).length;
+        const safeLoc = escapeInlineAttr(loc);
+        return `<button class="pill ${selectedLocation === loc ? 'active' : ''}" onclick="selectedLocation='${safeLoc}'; renderDecals();">${loc === 'ALL' ? '전체 보관위치' : escapeHtml(loc)} (${cnt})</button>`;
+      }).join('');
+
+      const q = document.getElementById('decalSearch').value.trim().toLowerCase();
+      const statusF = document.getElementById('decalStatusFilter')?.value || 'ALL';
+
+      const filtered = decals.filter(d => {
+        if (selectedMaker !== 'ALL' && d.maker !== selectedMaker) return false;
+        if (selectedLocation !== 'ALL' && d.location !== selectedLocation) return false;
+        if (statusF !== 'ALL' && d.used !== statusF) return false;
+        if (q) {
+          const linked = kits.find(k => k.id === d.linkedKitId);
+          const hay = [d.name, d.maker, d.location, d.memo, linked ? linked.name : ''].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById('decalGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:45px 20px; color:var(--muted); background:var(--panel); border-radius:14px; border:1px solid var(--border);">조건에 해당하는 데칼이 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(d => {
+        const linkedKit = d.linkedKitId ? kits.find(k => k.id === d.linkedKitId) : null;
+        const usedCls = d.used === '사용완료' ? 'status-pill-used' : (d.used === '일부사용' ? 'status-pill-partial' : 'status-pill-unused');
+        return `
+          <div class="decal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="loc-badge">${escapeHtml(d.location)}</span>
+              <span class="${usedCls}">${escapeHtml(d.used)}</span>
+            </div>
+            <div style="font-size:15.5px; font-weight:800; color:#fff;">${escapeHtml(d.name)}</div>
+            <div style="font-size:12px; color:var(--muted);">제조사: <strong style="color:#e2e8f0">${escapeHtml(d.maker)}</strong> · 보유 ${d.qty}장</div>
+            ${linkedKit ? `<div><button type="button" class="tag tag-paint" style="cursor:pointer;" onclick="switchView('hangar'); openDetailModal('${linkedKit.id}');">배정 킷 (${escapeHtml(linkedKit.status)}): [${escapeHtml(linkedKit.grade)}] ${escapeHtml(linkedKit.name)} →</button></div>` : ''}
+            ${d.memo ? `<div style="font-size:12px; color:#cbd5e1; background:#0b1120; padding:7px 10px; border-radius:8px; border:1px solid var(--border);">${escapeHtml(d.memo)}</div>` : ''}
+            <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:auto; padding-top:10px; border-top:1px solid var(--border);">
+              <button class="mini-btn" onclick="openDecalModal('${d.id}')">수정</button>
+              <button class="mini-btn" style="color:#fca5a5;" onclick="deleteDecal('${d.id}')">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function setYearFilter(y) {
       selectedYear = y;
       renderYearly();
