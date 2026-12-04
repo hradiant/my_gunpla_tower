@@ -369,6 +369,7 @@
     .bar-done { background: var(--green); height: 100%; transition: width 0.35s ease; }
     .bar-wip { background: var(--amber); height: 100%; transition: width 0.35s ease; }
     .bar-box { background: #475569; height: 100%; transition: width 0.35s ease; }
+    .bar-pre { background: var(--sky); height: 100%; transition: width 0.35s ease; }
 
     .grade-mini-grid {
       display: grid;
@@ -554,6 +555,7 @@
     .s-done { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.48); }
     .s-wip { background: rgba(245, 158, 11, 0.24); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.48); }
     .s-box { background: rgba(15, 23, 42, 0.82); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.4); }
+    .s-pre { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.48); }
 
     .photo-pill {
       position: absolute;
@@ -1663,6 +1665,11 @@
             <div class="stat-value" style="color:#cbd5e1" id="statBox">0개</div>
             <div class="stat-sub">조립 대기 킷</div>
           </div>
+          <div class="stat-card" id="cardStatus예약중" onclick="setStatusFilter('예약중')">
+            <div class="stat-label">예약중 · 배송대기</div>
+            <div class="stat-value" style="color:var(--sky)" id="statPre">0개</div>
+            <div class="stat-sub">입고 · 배송 예정 킷</div>
+          </div>
         </div>
 
         <div class="progress-box">
@@ -1672,12 +1679,14 @@
               <span><i class="dot" style="background:var(--green)"></i>완성 (<strong id="legDone">0</strong>)</span>
               <span><i class="dot" style="background:var(--amber)"></i>작업중 (<strong id="legWip">0</strong>)</span>
               <span><i class="dot" style="background:#475569"></i>미개봉 (<strong id="legBox">0</strong>)</span>
+              <span><i class="dot" style="background:var(--sky)"></i>예약중 (<strong id="legPre">0</strong>)</span>
             </div>
           </div>
           <div class="stacked-bar">
             <div class="bar-done" id="barDone" style="width:0%"></div>
             <div class="bar-wip" id="barWip" style="width:0%"></div>
             <div class="bar-box" id="barBox" style="width:0%"></div>
+            <div class="bar-pre" id="barPre" style="width:0%"></div>
           </div>
           <div class="grade-mini-grid" id="gradeProgressGrid"></div>
         </div>
@@ -1917,7 +1926,8 @@ create policy "owner_only_sync" on gunpla_sync
             <div class="field">
               <label>진행 상태 *</label>
               <select id="kitStatus" required onchange="handleKitStatusChange(this.value)">
-                <option value="미개봉">미개봉 (프라탑)</option>
+                <option value="예약중">예약중 (배송대기)</option>
+                <option value="미개봉" selected>미개봉 (프라탑)</option>
                 <option value="작업중">작업중</option>
                 <option value="완성">완성</option>
               </select>
@@ -1942,9 +1952,13 @@ create policy "owner_only_sync" on gunpla_sync
               <label>구매 가격 (원)</label>
               <input type="number" id="kitPrice" placeholder="0" min="0" />
             </div>
+            <div class="field form-full" id="kitExpectedDateWrap">
+              <label>배송 / 입고 예정일 (예약중 킷 안내용 · 선택 사항)</label>
+              <input type="text" id="kitExpectedDate" placeholder="예: 2026년 12월 중순, 2027년 1분기 예정" />
+            </div>
             <div class="form-full form-grid-3">
               <div class="field">
-                <label>구입 일자</label>
+                <label>구입(예약) 일자</label>
                 <input type="date" id="kitBuyDate" />
               </div>
               <div class="field">
@@ -2991,7 +3005,7 @@ create policy "owner_only_sync" on gunpla_sync
 
     function setStatusFilter(st) {
       selectedStatus = st;
-      ['ALL', '완성', '작업중', '미개봉'].forEach(s => {
+      ['ALL', '완성', '작업중', '미개봉', '예약중'].forEach(s => {
         const el = document.getElementById('cardStatus' + s);
         if (el) el.classList.toggle('active-filter', s === st);
       });
@@ -3015,6 +3029,7 @@ create policy "owner_only_sync" on gunpla_sync
       const done = kits.filter(k => k.status === '완성').length;
       const wip = kits.filter(k => k.status === '작업중').length;
       const box = kits.filter(k => k.status === '미개봉').length;
+      const pre = kits.filter(k => k.status === '예약중').length;
       const totalPrice = kits.reduce((acc, k) => acc + (Number(k.price) || 0), 0);
       const rate = total ? Math.round((done / total) * 100) : 0;
 
@@ -3024,14 +3039,20 @@ create policy "owner_only_sync" on gunpla_sync
       document.getElementById('statDoneRate').textContent = rate + '%';
       document.getElementById('statWip').textContent = wip + '개';
       document.getElementById('statBox').textContent = box + '개';
+      const statPreEl = document.getElementById('statPre');
+      if (statPreEl) statPreEl.textContent = pre + '개';
 
       document.getElementById('legDone').textContent = done + '개';
       document.getElementById('legWip').textContent = wip + '개';
       document.getElementById('legBox').textContent = box + '개';
+      const legPreEl = document.getElementById('legPre');
+      if (legPreEl) legPreEl.textContent = pre + '개';
 
       document.getElementById('barDone').style.width = (total ? (done / total) * 100 : 0) + '%';
       document.getElementById('barWip').style.width = (total ? (wip / total) * 100 : 0) + '%';
       document.getElementById('barBox').style.width = (total ? (box / total) * 100 : 0) + '%';
+      const barPreEl = document.getElementById('barPre');
+      if (barPreEl) barPreEl.style.width = (total ? (pre / total) * 100 : 0) + '%';
 
       const gpGrid = document.getElementById('gradeProgressGrid');
       const activeGradeList = getAllGrades();
@@ -3110,7 +3131,7 @@ create policy "owner_only_sync" on gunpla_sync
           photoLabel = k.boxImg ? '박스아트' : 'AUTO COVER';
         }
 
-        const statusCls = k.status === '완성' ? 's-done' : (k.status === '작업중' ? 's-wip' : 's-box');
+        const statusCls = k.status === '완성' ? 's-done' : (k.status === '작업중' ? 's-wip' : (k.status === '예약중' ? 's-pre' : 's-box'));
         const paintTags = (k.paints || []).slice(0, 2).map(p => `<span class="tag tag-paint">도료: ${escapeHtml(p)}</span>`).join('');
         const topcoatTags = (k.topcoats || []).slice(0, 2).map(t => `<span class="tag tag-topcoat">마감: ${escapeHtml(t)}</span>`).join('');
         const linkedNames = (k.linkedDecalIds || [])
@@ -3121,9 +3142,11 @@ create policy "owner_only_sync" on gunpla_sync
         const decalTags = allDecalLabels.slice(0, 2).map(d => `<span class="tag tag-decal">데칼: ${escapeHtml(d)}</span>`).join('');
 
         const days = calcDurationDays(k.startDate, k.endDate);
-        const scheduleText = (k.startDate || k.endDate)
-          ? `조립: ${k.startDate || '?'} ~ ${k.endDate || '진행중'}${days ? ` (${days}일)` : ''}`
-          : '조립일정 미입력';
+        const scheduleText = k.status === '예약중'
+          ? `배송/입고 예정: ${k.expectedDate ? escapeHtml(k.expectedDate) : '일정 미정'}`
+          : ((k.startDate || k.endDate)
+            ? `조립: ${k.startDate || '?'} ~ ${k.endDate || '진행중'}${days ? ` (${days}일)` : ''}`
+            : '조립일정 미입력');
 
         return `
           <div class="kit-card">
@@ -3665,6 +3688,7 @@ create policy "owner_only_sync" on gunpla_sync
         document.getElementById('kitModelNo').value = k.modelNo || '';
         document.getElementById('kitSeries').value = k.series || '';
         document.getElementById('kitMaker').value = k.maker || '반다이';
+        document.getElementById('kitExpectedDate').value = k.expectedDate || '';
         document.getElementById('kitBuyDate').value = k.buyDate || '';
         document.getElementById('kitStartDate').value = k.startDate || '';
         document.getElementById('kitEndDate').value = k.endDate || '';
@@ -3684,6 +3708,8 @@ create policy "owner_only_sync" on gunpla_sync
       } else {
         document.getElementById('kitModalTitle').textContent = '새 건프라 킷 등록';
         document.getElementById('kitId').value = '';
+        document.getElementById('kitStatus').value = '미개봉';
+        document.getElementById('kitExpectedDate').value = '';
         document.getElementById('kitBuyDate').value = new Date().toISOString().split('T')[0];
       }
       renderKitLinkedDecalChips();
@@ -3762,6 +3788,7 @@ create policy "owner_only_sync" on gunpla_sync
         modelNo: document.getElementById('kitModelNo').value.trim(),
         series: document.getElementById('kitSeries').value.trim(),
         maker: document.getElementById('kitMaker').value.trim(),
+        expectedDate: document.getElementById('kitExpectedDate').value.trim(),
         buyDate: document.getElementById('kitBuyDate').value,
         startDate: document.getElementById('kitStartDate').value,
         endDate: document.getElementById('kitEndDate').value,
@@ -3839,7 +3866,7 @@ create policy "owner_only_sync" on gunpla_sync
       const allDecals = [...linkedNames, ...(k.decals || [])];
 
       document.getElementById('detailInfo').innerHTML = `
-        <div><strong>진행 상태:</strong> ${escapeHtml(k.status)} &nbsp;|&nbsp; <strong>형식번호:</strong> ${escapeHtml(k.modelNo || '-')}</div>
+        <div><strong>진행 상태:</strong> ${escapeHtml(k.status)}${k.expectedDate ? ` (입고예정: ${escapeHtml(k.expectedDate)})` : ''} &nbsp;|&nbsp; <strong>형식번호:</strong> ${escapeHtml(k.modelNo || '-')}</div>
         <div><strong>등장 작품:</strong> ${escapeHtml(k.series || '-')} &nbsp;|&nbsp; <strong>구매 가격:</strong> ${k.price ? Number(k.price).toLocaleString() + '원' : '-'}</div>
         <div><strong>구입일:</strong> ${escapeHtml(k.buyDate || '-')} &nbsp;|&nbsp; <strong>조립 기간:</strong> ${escapeHtml(k.startDate || '-')} ~ ${escapeHtml(k.endDate || '-')}${days ? ` (총 ${days}일)` : ''}</div>
         <div><strong>사용 도료/마커:</strong> ${(k.paints && k.paints.length) ? k.paints.map(escapeHtml).join(', ') : '-'}</div>
