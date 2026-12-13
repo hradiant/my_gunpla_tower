@@ -17,7 +17,7 @@ jobs:
             -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
             -H "Content-Type: application/json" \
             -H "Prefer: resolution=merge-duplicates,return=minimal" \
-            -d '{"id": "keep_alive", "updated_at": "'"$(date -u +"%Y-%m-%dT%H:%M:%SZ")"'"}')
+            -d '{"id": "keep_alive", "payload": {}, "updated_at": "'"$(date -u +"%Y-%m-%dT%H:%M:%SZ")"'"}')
 
           body=$(echo "$response" | sed '$d')
           status=$(echo "$response" | tail -n1 | cut -d':' -f2)
