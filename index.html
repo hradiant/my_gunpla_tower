@@ -655,6 +655,18 @@
       background: rgba(245, 158, 11, 0.12);
     }
 
+    .tag-edition {
+      border-color: rgba(236, 72, 153, 0.45);
+      color: #fbcfe8;
+      background: rgba(236, 72, 153, 0.14);
+    }
+
+    .tag-finish {
+      border-color: rgba(14, 165, 233, 0.48);
+      color: #bae6fd;
+      background: rgba(14, 165, 233, 0.14);
+    }
+
     .kit-footer {
       padding: 10px 16px;
       border-top: 1px solid var(--border);
@@ -1701,6 +1713,12 @@
           <div class="pill-row" id="gradePills"></div>
           <div class="search-row">
             <input type="text" id="kitSearch" placeholder="기체명, 형식번호, 작품, 옵션파츠, 도료, 마감제 검색..." oninput="renderHangar()" />
+            <select id="kitEditionFilter" onchange="renderHangar()">
+              <option value="ALL">전체 발매구분</option>
+            </select>
+            <select id="kitFinishFilter" onchange="renderHangar()">
+              <option value="ALL">전체 특수사양</option>
+            </select>
             <select id="kitSort" onchange="renderHangar()">
               <option value="newest">최신 등록순</option>
               <option value="buyDate">구입일 최신순</option>
@@ -1826,6 +1844,8 @@
           <button class="btn-ghost" onclick="closeModal('mobileMenuModal'); openDecalModal();">🏷️ 새 습식 데칼 등록</button>
           <button class="btn-emerald" onclick="closeModal('mobileMenuModal'); openCloudSyncModal();">☁️ 보안 잠금 & 실시간 동기화</button>
           <button class="btn-ghost" onclick="closeModal('mobileMenuModal'); openGradeModal();">🎖️ 건프라 등급 추가 · 순서 · 수정</button>
+          <button class="btn-ghost" onclick="closeModal('mobileMenuModal'); openEditionModal();">🏷️ 발매구분(판본) 추가 · 순서 · 수정</button>
+          <button class="btn-ghost" onclick="closeModal('mobileMenuModal'); openFinishModal();">✨ 특수사양(코팅/클리어) 추가 · 순서 · 수정</button>
           <button class="btn-purple" onclick="closeModal('mobileMenuModal'); openMakerModal();">🏭 데칼 제조사(업체) 순서 · 수정 · 삭제</button>
           <button class="btn-ghost" onclick="closeModal('mobileMenuModal'); openLocationModal();">📦 데칼 보관위치 순서 · 수정 · 삭제</button>
           <button class="btn-ghost" onclick="closeModal('mobileMenuModal'); exportBackup();">💾 JSON 데이터 백업</button>
@@ -1958,6 +1978,20 @@ create policy "owner_only_sync" on gunpla_sync
             <div class="field">
               <label>구매 가격 (원)</label>
               <input type="number" id="kitPrice" placeholder="0" min="0" />
+            </div>
+            <div class="field">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <label style="margin-bottom:0;">발매 구분 (판본)</label>
+                <button type="button" class="mini-btn" style="padding:2px 8px; font-size:11px;" onclick="openEditionModal()">관리</button>
+              </div>
+              <select id="kitEdition"></select>
+            </div>
+            <div class="field">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <label style="margin-bottom:0;">특수 사양 (코팅 / 클리어 등)</label>
+                <button type="button" class="mini-btn" style="padding:2px 8px; font-size:11px;" onclick="openFinishModal()">관리</button>
+              </div>
+              <select id="kitFinish"></select>
             </div>
             <div class="field form-full" id="kitExpectedDateWrap">
               <label>배송 / 입고 예정일 (예약중 킷 안내용 · 선택 사항)</label>
@@ -2168,6 +2202,36 @@ create policy "owner_only_sync" on gunpla_sync
       </div>
     </div>
 
+    <!-- ==================== MODAL: 발매 구분(판본) 관리 ==================== -->
+    <div class="modal-backdrop" id="editionModal" style="z-index: 125;">
+      <div class="modal" style="max-width:500px;">
+        <div class="modal-head">
+          <h2>발매 구분(판본) 관리</h2>
+          <button class="btn-ghost" onclick="closeModal('editionModal')">✕</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input type="text" id="newEditionInput" placeholder="새 발매구분 (예: 사이드F 한정, 반다이몰 한정)" onkeydown="if(event.key==='Enter'){event.preventDefault();addEdition();}" />
+          <button type="button" class="btn-primary" onclick="addEdition()" style="white-space:nowrap;">추가</button>
+        </div>
+        <div id="editionList" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: 특수 사양(코팅/클리어) 관리 ==================== -->
+    <div class="modal-backdrop" id="finishModal" style="z-index: 125;">
+      <div class="modal" style="max-width:500px;">
+        <div class="modal-head">
+          <h2>특수 사양(코팅/클리어) 관리</h2>
+          <button class="btn-ghost" onclick="closeModal('finishModal')">✕</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input type="text" id="newFinishInput" placeholder="새 특수사양 (예: 펄 글로스, 리서큘레이션, 아이언 블러드 코팅)" onkeydown="if(event.key==='Enter'){event.preventDefault();addFinish();}" />
+          <button type="button" class="btn-primary" onclick="addFinish()" style="white-space:nowrap;">추가</button>
+        </div>
+        <div id="finishList" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
     <!-- 커스텀 확인 모달 -->
     <div class="modal-backdrop" id="confirmModal" style="z-index: 150;">
       <div class="modal" style="max-width: 400px;">
@@ -2364,8 +2428,12 @@ create policy "owner_only_sync" on gunpla_sync
     let editingLocationIdx = null;
     let editingMakerIdx = null;
     let editingGradeIdx = null;
+    let editingEditionIdx = null;
+    let editingFinishIdx = null;
 
     const DEFAULT_GRADES = ['PG', 'MGEX', 'MG', 'RG', 'HG', 'MGSD', 'SD', '기타'];
+    const DEFAULT_EDITIONS = ['일반판', '프리미엄 반다이', '건담베이스 한정', '이벤트 한정', '기타 한정'];
+    const DEFAULT_FINISHES = ['일반', '스페셜 코팅', '메카니컬 코어', '클리어 컬러', '티타늄 피니쉬', '엑스트라 피니쉬', '골드/실버 코팅', '메탈릭 인젝션', '기타 특수'];
     const DEFAULT_MAKERS = ['반다이 정품', '델피데칼', 'G-Rework', 'Evo', '플레임', '설산', '하이큐파츠', '기타'];
     const DEFAULT_LOCATIONS = ['A4 데칼 바인더', '툴박스 1단 서랍', '지퍼백 분류함', '킷 박스 내부 동봉'];
 
@@ -2620,6 +2688,8 @@ create policy "owner_only_sync" on gunpla_sync
     let decals = readStore('gt_decals_v1', SAMPLE_DECALS);
     let grades = readStore('gt_grades_v1', DEFAULT_GRADES);
     let gradeColors = readObjStore('gt_grade_colors_v1', {});
+    let editions = readStore('gt_editions_v1', DEFAULT_EDITIONS);
+    let finishes = readStore('gt_finishes_v1', DEFAULT_FINISHES);
     let makers = readStore('gt_makers_v1', DEFAULT_MAKERS);
     let locations = readStore('gt_locations_v1', DEFAULT_LOCATIONS);
     let selectedNewGradePreset = 'teal';
@@ -2820,7 +2890,7 @@ create policy "owner_only_sync" on gunpla_sync
           }),
           body: JSON.stringify({
             id: cloudConfig.room,
-            payload: { updatedAt: lastLocalUpdatedAt || Date.now(), kits, decals, grades, gradeColors, makers, locations },
+            payload: { updatedAt: lastLocalUpdatedAt || Date.now(), kits, decals, grades, gradeColors, editions, finishes, makers, locations },
             updated_at: nowIso
           })
         });
@@ -2881,6 +2951,8 @@ create policy "owner_only_sync" on gunpla_sync
             if (Array.isArray(remote.decals)) decals = remote.decals;
             if (Array.isArray(remote.grades) && remote.grades.length) grades = remote.grades;
             if (remote.gradeColors && typeof remote.gradeColors === 'object') gradeColors = remote.gradeColors;
+            if (Array.isArray(remote.editions) && remote.editions.length) editions = remote.editions;
+            if (Array.isArray(remote.finishes) && remote.finishes.length) finishes = remote.finishes;
             if (Array.isArray(remote.makers) && remote.makers.length) makers = remote.makers;
             if (Array.isArray(remote.locations) && remote.locations.length) locations = remote.locations;
             lastLocalUpdatedAt = remoteTs || Date.now();
@@ -2888,6 +2960,8 @@ create policy "owner_only_sync" on gunpla_sync
             writeStore('gt_decals_v1', decals);
             writeStore('gt_grades_v1', grades);
             writeStore('gt_grade_colors_v1', gradeColors);
+            writeStore('gt_editions_v1', editions);
+            writeStore('gt_finishes_v1', finishes);
             writeStore('gt_makers_v1', makers);
             writeStore('gt_locations_v1', locations);
             try { window.localStorage.setItem('gt_updated_at_v1', String(lastLocalUpdatedAt)); } catch (e) {}
@@ -2914,6 +2988,8 @@ create policy "owner_only_sync" on gunpla_sync
       writeStore('gt_decals_v1', decals);
       writeStore('gt_grades_v1', grades);
       writeStore('gt_grade_colors_v1', gradeColors);
+      writeStore('gt_editions_v1', editions);
+      writeStore('gt_finishes_v1', finishes);
       writeStore('gt_makers_v1', makers);
       writeStore('gt_locations_v1', locations);
       try {
@@ -2965,6 +3041,8 @@ create policy "owner_only_sync" on gunpla_sync
       if (id === 'locationModal') editingLocationIdx = null;
       if (id === 'makerModal') editingMakerIdx = null;
       if (id === 'gradeModal') editingGradeIdx = null;
+      if (id === 'editionModal') editingEditionIdx = null;
+      if (id === 'finishModal') editingFinishIdx = null;
     }
 
     function escapeHtml(str) {
@@ -3088,12 +3166,19 @@ create policy "owner_only_sync" on gunpla_sync
         return `<button class="pill ${selectedGrade === g ? 'active' : ''}" onclick="setGradeFilter('${g}')">${g === 'ALL' ? '전체' : g} (${cnt})</button>`;
       }).join('');
 
+      refreshKitMetaFilterOptions();
       const q = document.getElementById('kitSearch').value.trim().toLowerCase();
       const sortBy = document.getElementById('kitSort').value;
+      const editionF = document.getElementById('kitEditionFilter')?.value || 'ALL';
+      const finishF = document.getElementById('kitFinishFilter')?.value || 'ALL';
 
       let filtered = kits.filter(k => {
+        const kEdition = k.edition || '일반판';
+        const kFinish = k.finish || '일반';
         if (selectedGrade !== 'ALL' && k.grade !== selectedGrade) return false;
         if (selectedStatus !== 'ALL' && k.status !== selectedStatus) return false;
+        if (editionF !== 'ALL' && kEdition !== editionF) return false;
+        if (finishF !== 'ALL' && kFinish !== finishF) return false;
         if (q) {
           const linkedNames = (k.linkedDecalIds || [])
             .map(did => decals.find(d => d.id === did))
@@ -3104,6 +3189,8 @@ create policy "owner_only_sync" on gunpla_sync
             k.modelNo,
             k.series,
             k.maker,
+            k.edition || '일반판',
+            k.finish || '일반',
             ...(k.paints || []),
             ...(k.topcoats || []),
             ...(k.optionParts || []),
@@ -3166,6 +3253,8 @@ create policy "owner_only_sync" on gunpla_sync
         const allDecalLabels = [...linkedNames, ...(k.decals || [])];
         const decalTags = allDecalLabels.slice(0, 2).map(d => `<span class="tag tag-decal">데칼: ${escapeHtml(d)}</span>`).join('');
         const optionTags = (k.optionParts || []).slice(0, 2).map(o => `<span class="tag tag-option">옵션: ${escapeHtml(o)}</span>`).join('');
+        const editionTag = (k.edition && k.edition !== '일반판') ? `<span class="tag tag-edition">${escapeHtml(k.edition)}</span>` : '';
+        const finishTag = (k.finish && k.finish !== '일반') ? `<span class="tag tag-finish">${escapeHtml(k.finish)}</span>` : '';
 
         const days = calcDurationDays(k.startDate, k.endDate);
         const scheduleText = k.status === '예약중'
@@ -3192,7 +3281,7 @@ create policy "owner_only_sync" on gunpla_sync
               <div class="kit-dates">
                 <span>🗓️ ${scheduleText}</span>
               </div>
-              <div class="tag-list">${optionTags}${paintTags}${topcoatTags}${decalTags}</div>
+              <div class="tag-list">${editionTag}${finishTag}${optionTags}${paintTags}${topcoatTags}${decalTags}</div>
             </div>
             <div class="kit-footer">
               <span style="font-size:11.5px; color:var(--muted)">${escapeHtml(k.maker || '반다이')}</span>
@@ -3695,6 +3784,8 @@ create policy "owner_only_sync" on gunpla_sync
     function openKitModal(id = null) {
       document.getElementById('kitForm').reset();
       refreshKitGradeOptions();
+      refreshKitEditionOptions();
+      refreshKitFinishOptions();
       tempBoxImg = '';
       tempDoneImgs = [];
       tempLinkedDecalIds = [];
@@ -3719,6 +3810,8 @@ create policy "owner_only_sync" on gunpla_sync
         document.getElementById('kitStartDate').value = k.startDate || '';
         document.getElementById('kitEndDate').value = k.endDate || '';
         document.getElementById('kitPrice').value = k.price || '';
+        refreshKitEditionOptions(k.edition || editions[0] || '일반판');
+        refreshKitFinishOptions(k.finish || finishes[0] || '일반');
         document.getElementById('kitPaints').value = (k.paints || []).join(', ');
         document.getElementById('kitTopcoats').value = (k.topcoats || []).join(', ');
         document.getElementById('kitDecals').value = (k.decals || []).join(', ');
@@ -3736,6 +3829,8 @@ create policy "owner_only_sync" on gunpla_sync
         document.getElementById('kitModalTitle').textContent = '새 건프라 킷 등록';
         document.getElementById('kitId').value = '';
         document.getElementById('kitStatus').value = '미개봉';
+        refreshKitEditionOptions(editions[0] || '일반판');
+        refreshKitFinishOptions(finishes[0] || '일반');
         document.getElementById('kitExpectedDate').value = '';
         document.getElementById('kitBuyDate').value = new Date().toISOString().split('T')[0];
       }
@@ -3820,6 +3915,8 @@ create policy "owner_only_sync" on gunpla_sync
         startDate: document.getElementById('kitStartDate').value,
         endDate: document.getElementById('kitEndDate').value,
         price: Number(document.getElementById('kitPrice').value) || 0,
+        edition: document.getElementById('kitEdition').value || '일반판',
+        finish: document.getElementById('kitFinish').value || '일반',
         paints: splitCsv(document.getElementById('kitPaints').value),
         topcoats: splitCsv(document.getElementById('kitTopcoats').value),
         linkedDecalIds: [...tempLinkedDecalIds],
@@ -3896,6 +3993,7 @@ create policy "owner_only_sync" on gunpla_sync
       document.getElementById('detailInfo').innerHTML = `
         <div><strong>진행 상태:</strong> ${escapeHtml(k.status)}${k.expectedDate ? ` (입고예정: ${escapeHtml(k.expectedDate)})` : ''} &nbsp;|&nbsp; <strong>형식번호:</strong> ${escapeHtml(k.modelNo || '-')}</div>
         <div><strong>등장 작품:</strong> ${escapeHtml(k.series || '-')} &nbsp;|&nbsp; <strong>구매 가격:</strong> ${k.price ? Number(k.price).toLocaleString() + '원' : '-'}</div>
+        <div><strong>발매 구분:</strong> ${escapeHtml(k.edition || '일반판')} &nbsp;|&nbsp; <strong>특수 사양:</strong> ${escapeHtml(k.finish || '일반')}</div>
         <div><strong>구입일:</strong> ${escapeHtml(k.buyDate || '-')} &nbsp;|&nbsp; <strong>조립 기간:</strong> ${escapeHtml(k.startDate || '-')} ~ ${escapeHtml(k.endDate || '-')}${days ? ` (총 ${days}일)` : ''}</div>
         <div><strong>사용 도료/마커:</strong> ${(k.paints && k.paints.length) ? k.paints.map(escapeHtml).join(', ') : '-'}</div>
         <div><strong>마감제:</strong> ${(k.topcoats && k.topcoats.length) ? k.topcoats.map(escapeHtml).join(', ') : '-'}</div>
@@ -4512,9 +4610,301 @@ create policy "owner_only_sync" on gunpla_sync
       showToast(`'${removed}' 등급이 삭제되었습니다.`);
     }
 
+    /* ---------- 발매 구분(판본) & 특수 사양(코팅/클리어) 관리 ---------- */
+    function getAllEditions() {
+      const extra = kits.map(k => k.edition).filter(v => v && !editions.includes(v));
+      return [...editions, ...Array.from(new Set(extra))];
+    }
+
+    function getAllFinishes() {
+      const extra = kits.map(k => k.finish).filter(v => v && !finishes.includes(v));
+      return [...finishes, ...Array.from(new Set(extra))];
+    }
+
+    function refreshKitEditionOptions(preserve = null) {
+      const sel = document.getElementById('kitEdition');
+      if (!sel) return;
+      const cur = preserve || sel.value;
+      const list = cur && !editions.includes(cur) ? [...editions, cur] : editions;
+      sel.innerHTML = list.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      if (cur && list.includes(cur)) sel.value = cur;
+      else if (list.length) sel.value = list[0];
+    }
+
+    function refreshKitFinishOptions(preserve = null) {
+      const sel = document.getElementById('kitFinish');
+      if (!sel) return;
+      const cur = preserve || sel.value;
+      const list = cur && !finishes.includes(cur) ? [...finishes, cur] : finishes;
+      sel.innerHTML = list.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      if (cur && list.includes(cur)) sel.value = cur;
+      else if (list.length) sel.value = list[0];
+    }
+
+    function refreshKitMetaFilterOptions() {
+      const edSel = document.getElementById('kitEditionFilter');
+      if (edSel) {
+        const curEd = edSel.value || 'ALL';
+        const allEd = getAllEditions();
+        edSel.innerHTML = `<option value="ALL">전체 발매구분</option>` +
+          allEd.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        edSel.value = (curEd === 'ALL' || allEd.includes(curEd)) ? curEd : 'ALL';
+      }
+      const finSel = document.getElementById('kitFinishFilter');
+      if (finSel) {
+        const curFin = finSel.value || 'ALL';
+        const allFin = getAllFinishes();
+        finSel.innerHTML = `<option value="ALL">전체 특수사양</option>` +
+          allFin.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        finSel.value = (curFin === 'ALL' || allFin.includes(curFin)) ? curFin : 'ALL';
+      }
+    }
+
+    function openEditionModal() {
+      editingEditionIdx = null;
+      renderEditionList();
+      document.getElementById('editionModal').classList.add('open');
+    }
+
+    function renderEditionList() {
+      document.getElementById('editionList').innerHTML = editions.map((ed, idx) => {
+        const cnt = kits.filter(k => (k.edition || '일반판') === ed).length;
+        const isEditing = editingEditionIdx === idx;
+        return `
+          <div class="manage-item">
+            <div class="manage-item-info">
+              <div class="manage-order-btns">
+                <button type="button" class="order-btn" onclick="moveEdition(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="위로 이동">▲</button>
+                <button type="button" class="order-btn" onclick="moveEdition(${idx}, 1)" ${idx === editions.length - 1 ? 'disabled' : ''} title="아래로 이동">▼</button>
+              </div>
+              ${isEditing ? `
+                <input type="text" id="editEditionInput_${idx}" value="${escapeHtml(ed)}"
+                  style="padding:6px 10px; font-size:13px;"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditEdition(${idx});}else if(event.key==='Escape'){cancelEditEdition();}" />
+              ` : `
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <strong>${escapeHtml(ed)}</strong> <span style="color:var(--muted);">(${cnt}개 보유)</span>
+                </span>
+              `}
+            </div>
+            <div class="manage-actions">
+              ${isEditing ? `
+                <button type="button" class="btn-primary" style="padding:5px 10px; font-size:11.5px;" onclick="saveEditEdition(${idx})">저장</button>
+                <button type="button" class="btn-ghost" style="padding:5px 9px; font-size:11.5px;" onclick="cancelEditEdition()">취소</button>
+              ` : `
+                <button type="button" class="mini-btn" style="padding:4px 9px; font-size:11.5px;" onclick="startEditEdition(${idx})">수정</button>
+                <button type="button" class="btn-danger" style="padding:4px 9px; font-size:11.5px;" onclick="removeEdition(${idx})">삭제</button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (editingEditionIdx !== null) {
+        const inp = document.getElementById(`editEditionInput_${editingEditionIdx}`);
+        if (inp) { inp.focus(); inp.select(); }
+      }
+    }
+
+    function moveEdition(idx, dir) {
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= editions.length) return;
+      const temp = editions[idx];
+      editions[idx] = editions[targetIdx];
+      editions[targetIdx] = temp;
+      if (editingEditionIdx === idx) editingEditionIdx = targetIdx;
+      else if (editingEditionIdx === targetIdx) editingEditionIdx = idx;
+      persistAll();
+      renderEditionList();
+      refreshKitEditionOptions();
+      renderHangar();
+    }
+
+    function startEditEdition(idx) {
+      editingEditionIdx = idx;
+      renderEditionList();
+    }
+
+    function cancelEditEdition() {
+      editingEditionIdx = null;
+      renderEditionList();
+    }
+
+    function saveEditEdition(idx) {
+      const inp = document.getElementById(`editEditionInput_${idx}`);
+      if (!inp) return;
+      const newName = inp.value.trim();
+      const oldName = editions[idx];
+      if (!newName) { showToast('발매 구분명을 입력해 주세요.'); return; }
+      if (newName === oldName) { editingEditionIdx = null; renderEditionList(); return; }
+      if (editions.some((v, i) => i !== idx && v === newName)) {
+        showToast('이미 등록된 발매 구분입니다.');
+        return;
+      }
+      editions[idx] = newName;
+      kits = kits.map(k => (k.edition || '일반판') === oldName ? { ...k, edition: newName } : k);
+      const edFilter = document.getElementById('kitEditionFilter');
+      if (edFilter && edFilter.value === oldName) edFilter.value = newName;
+      editingEditionIdx = null;
+      persistAll();
+      renderEditionList();
+      refreshKitEditionOptions(newName);
+      renderHangar();
+      showToast(`'${oldName}' → '${newName}'(으)로 변경되었습니다.`);
+    }
+
+    function addEdition() {
+      const input = document.getElementById('newEditionInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (editions.includes(val)) { showToast('이미 등록된 발매 구분입니다.'); return; }
+      editions.push(val);
+      persistAll();
+      input.value = '';
+      renderEditionList();
+      refreshKitEditionOptions(val);
+      renderHangar();
+      showToast(`'${val}' 발매 구분이 추가되었습니다.`);
+    }
+
+    function removeEdition(idx) {
+      if (editions.length <= 1) { showToast('최소 1개 이상의 발매 구분이 필요합니다.'); return; }
+      const removed = editions[idx];
+      editions.splice(idx, 1);
+      editingEditionIdx = null;
+      const edFilter = document.getElementById('kitEditionFilter');
+      if (edFilter && edFilter.value === removed) edFilter.value = 'ALL';
+      persistAll();
+      renderEditionList();
+      refreshKitEditionOptions();
+      renderHangar();
+      showToast(`'${removed}' 발매 구분이 삭제되었습니다.`);
+    }
+
+    function openFinishModal() {
+      editingFinishIdx = null;
+      renderFinishList();
+      document.getElementById('finishModal').classList.add('open');
+    }
+
+    function renderFinishList() {
+      document.getElementById('finishList').innerHTML = finishes.map((fin, idx) => {
+        const cnt = kits.filter(k => (k.finish || '일반') === fin).length;
+        const isEditing = editingFinishIdx === idx;
+        return `
+          <div class="manage-item">
+            <div class="manage-item-info">
+              <div class="manage-order-btns">
+                <button type="button" class="order-btn" onclick="moveFinish(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="위로 이동">▲</button>
+                <button type="button" class="order-btn" onclick="moveFinish(${idx}, 1)" ${idx === finishes.length - 1 ? 'disabled' : ''} title="아래로 이동">▼</button>
+              </div>
+              ${isEditing ? `
+                <input type="text" id="editFinishInput_${idx}" value="${escapeHtml(fin)}"
+                  style="padding:6px 10px; font-size:13px;"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditFinish(${idx});}else if(event.key==='Escape'){cancelEditFinish();}" />
+              ` : `
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <strong>${escapeHtml(fin)}</strong> <span style="color:var(--muted);">(${cnt}개 보유)</span>
+                </span>
+              `}
+            </div>
+            <div class="manage-actions">
+              ${isEditing ? `
+                <button type="button" class="btn-primary" style="padding:5px 10px; font-size:11.5px;" onclick="saveEditFinish(${idx})">저장</button>
+                <button type="button" class="btn-ghost" style="padding:5px 9px; font-size:11.5px;" onclick="cancelEditFinish()">취소</button>
+              ` : `
+                <button type="button" class="mini-btn" style="padding:4px 9px; font-size:11.5px;" onclick="startEditFinish(${idx})">수정</button>
+                <button type="button" class="btn-danger" style="padding:4px 9px; font-size:11.5px;" onclick="removeFinish(${idx})">삭제</button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (editingFinishIdx !== null) {
+        const inp = document.getElementById(`editFinishInput_${editingFinishIdx}`);
+        if (inp) { inp.focus(); inp.select(); }
+      }
+    }
+
+    function moveFinish(idx, dir) {
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= finishes.length) return;
+      const temp = finishes[idx];
+      finishes[idx] = finishes[targetIdx];
+      finishes[targetIdx] = temp;
+      if (editingFinishIdx === idx) editingFinishIdx = targetIdx;
+      else if (editingFinishIdx === targetIdx) editingFinishIdx = idx;
+      persistAll();
+      renderFinishList();
+      refreshKitFinishOptions();
+      renderHangar();
+    }
+
+    function startEditFinish(idx) {
+      editingFinishIdx = idx;
+      renderFinishList();
+    }
+
+    function cancelEditFinish() {
+      editingFinishIdx = null;
+      renderFinishList();
+    }
+
+    function saveEditFinish(idx) {
+      const inp = document.getElementById(`editFinishInput_${idx}`);
+      if (!inp) return;
+      const newName = inp.value.trim();
+      const oldName = finishes[idx];
+      if (!newName) { showToast('특수 사양명을 입력해 주세요.'); return; }
+      if (newName === oldName) { editingFinishIdx = null; renderFinishList(); return; }
+      if (finishes.some((v, i) => i !== idx && v === newName)) {
+        showToast('이미 등록된 특수 사양입니다.');
+        return;
+      }
+      finishes[idx] = newName;
+      kits = kits.map(k => (k.finish || '일반') === oldName ? { ...k, finish: newName } : k);
+      const finFilter = document.getElementById('kitFinishFilter');
+      if (finFilter && finFilter.value === oldName) finFilter.value = newName;
+      editingFinishIdx = null;
+      persistAll();
+      renderFinishList();
+      refreshKitFinishOptions(newName);
+      renderHangar();
+      showToast(`'${oldName}' → '${newName}'(으)로 변경되었습니다.`);
+    }
+
+    function addFinish() {
+      const input = document.getElementById('newFinishInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (finishes.includes(val)) { showToast('이미 등록된 특수 사양입니다.'); return; }
+      finishes.push(val);
+      persistAll();
+      input.value = '';
+      renderFinishList();
+      refreshKitFinishOptions(val);
+      renderHangar();
+      showToast(`'${val}' 특수 사양이 추가되었습니다.`);
+    }
+
+    function removeFinish(idx) {
+      if (finishes.length <= 1) { showToast('최소 1개 이상의 특수 사양이 필요합니다.'); return; }
+      const removed = finishes[idx];
+      finishes.splice(idx, 1);
+      editingFinishIdx = null;
+      const finFilter = document.getElementById('kitFinishFilter');
+      if (finFilter && finFilter.value === removed) finFilter.value = 'ALL';
+      persistAll();
+      renderFinishList();
+      refreshKitFinishOptions();
+      renderHangar();
+      showToast(`'${removed}' 특수 사양이 삭제되었습니다.`);
+    }
+
     // ==================== 백업 / 복원 / PC용 HTML 저장 ====================
     function exportBackup() {
-      const payload = { version: 8, exportedAt: new Date().toISOString(), kits, decals, grades, gradeColors, makers, locations };
+      const payload = { version: 9, exportedAt: new Date().toISOString(), kits, decals, grades, gradeColors, editions, finishes, makers, locations };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -4539,6 +4929,8 @@ create policy "owner_only_sync" on gunpla_sync
             if (Array.isArray(parsed.decals)) decals = parsed.decals;
             if (Array.isArray(parsed.grades) && parsed.grades.length) grades = parsed.grades;
             if (parsed.gradeColors && typeof parsed.gradeColors === 'object') gradeColors = parsed.gradeColors;
+            if (Array.isArray(parsed.editions) && parsed.editions.length) editions = parsed.editions;
+            if (Array.isArray(parsed.finishes) && parsed.finishes.length) finishes = parsed.finishes;
             if (Array.isArray(parsed.makers) && parsed.makers.length) makers = parsed.makers;
             if (Array.isArray(parsed.locations) && parsed.locations.length) locations = parsed.locations;
             persistAll();
@@ -4566,6 +4958,8 @@ create policy "owner_only_sync" on gunpla_sync
         decals,
         grades,
         gradeColors,
+        editions,
+        finishes,
         makers,
         locations,
         pinHash: localPinHash,
@@ -4605,6 +4999,8 @@ create policy "owner_only_sync" on gunpla_sync
             decals = embedded.decals || decals;
             grades = embedded.grades || grades;
             gradeColors = embedded.gradeColors || gradeColors;
+            editions = embedded.editions || editions;
+            finishes = embedded.finishes || finishes;
             makers = embedded.makers || makers;
             locations = embedded.locations || locations;
             persistAll();
@@ -4631,7 +5027,7 @@ create policy "owner_only_sync" on gunpla_sync
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['kitModal', 'detailModal', 'decalModal', 'gradeModal', 'makerModal', 'locationModal', 'confirmModal', 'mobileMenuModal', 'cloudSyncModal'].forEach(closeModal);
+        ['kitModal', 'detailModal', 'decalModal', 'gradeModal', 'editionModal', 'finishModal', 'makerModal', 'locationModal', 'confirmModal', 'mobileMenuModal', 'cloudSyncModal'].forEach(closeModal);
       }
     });
   </script>
