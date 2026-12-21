@@ -1,0 +1,4639 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GUNPLA TOWER - 건프라 & 데칼 격납고</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-grid: rgba(255, 255, 255, 0.025);
+      --panel: #111827;
+      --panel-alt: #1e293b;
+      --panel-hover: #263348;
+      --border: #2d3b52;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --sky: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      --teal: #14b8a6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 20%, rgba(56, 189, 248, 0.07), transparent 30%),
+        radial-gradient(circle at 88% 80%, rgba(139, 92, 246, 0.06), transparent 30%),
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 72px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    input, select, textarea {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      width: 100%;
+      font-size: 14px;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--sky);
+    }
+
+    /* Header */
+    header {
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1340px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-logo::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+    }
+
+    .brand h1 {
+      font-size: 18.5px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .brand p {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .mobile-only-btn {
+      display: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+      padding: 9px 14px;
+      font-size: 13px;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 8px 12px;
+      font-size: 12.5px;
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-purple {
+      background: rgba(139, 92, 246, 0.16);
+      color: #ddd6fe;
+      border: 1px solid rgba(139, 92, 246, 0.38);
+      padding: 8px 12px;
+      font-size: 12.5px;
+    }
+
+    .btn-purple:hover {
+      background: rgba(139, 92, 246, 0.28);
+    }
+
+    .btn-ghost {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 12.5px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--panel-hover);
+      border-color: #475569;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 8px 13px;
+      font-size: 12.5px;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .container {
+      max-width: 1340px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+
+    /* Main View Tabs */
+    .main-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .main-tab {
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .main-tab:hover {
+      color: #fff;
+      background: var(--panel-alt);
+    }
+
+    .main-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    /* Dashboard Summary Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .stat-card:hover {
+      border-color: var(--sky);
+      transform: translateY(-2px);
+    }
+
+    .stat-card.active-filter {
+      border-color: var(--sky);
+      background: rgba(56, 189, 248, 0.08);
+      box-shadow: 0 0 0 1px var(--sky);
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    .stat-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Progress Dashboard */
+    .progress-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .progress-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .progress-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .progress-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .stacked-bar {
+      height: 14px;
+      background: #0b1120;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .bar-done { background: var(--green); height: 100%; transition: width 0.35s ease; }
+    .bar-wip { background: var(--amber); height: 100%; transition: width 0.35s ease; }
+    .bar-box { background: #475569; height: 100%; transition: width 0.35s ease; }
+    .bar-pre { background: var(--sky); height: 100%; transition: width 0.35s ease; }
+
+    .grade-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+    }
+
+    .grade-mini-card {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .grade-mini-card:hover {
+      border-color: var(--sky);
+      background: #131c31;
+    }
+
+    .grade-mini-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .mini-track {
+      height: 5px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.35s ease;
+    }
+
+    /* Filter & Search Toolbar */
+    .toolbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #0b1120;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .pill:hover {
+      color: #fff;
+      border-color: #475569;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .search-row input {
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .search-row select {
+      width: auto;
+      min-width: 145px;
+    }
+
+    /* Kit Cards Grid */
+    .kit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 16px;
+    }
+
+    .kit-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.18s ease;
+    }
+
+    .kit-card:hover {
+      border-color: #64748b;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .kit-thumb {
+      height: 185px;
+      background: #070b14;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kit-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge-grade {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      background: #334155;
+      letter-spacing: 0.3px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .g-PG { background: linear-gradient(135deg, #dc2626, #991b1b); }
+    .g-MGEX { background: linear-gradient(135deg, #9333ea, #6b21a8); }
+    .g-MG { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .g-RG { background: linear-gradient(135deg, #0891b2, #0e7490); }
+    .g-HG { background: linear-gradient(135deg, #059669, #047857); }
+    .g-MGSD { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; }
+    .g-SD { background: linear-gradient(135deg, #d97706, #b45309); }
+    .g-EG { background: linear-gradient(135deg, #10b981, #059669); }
+    .g-FM, .g-FULLMECHANICS { background: linear-gradient(135deg, #4f46e5, #3730a3); }
+    .g-RE100, .g-RE { background: linear-gradient(135deg, #0284c7, #0369a1); }
+    .g-CUSTOM-1 { background: linear-gradient(135deg, #0d9488, #115e59); }
+    .g-CUSTOM-2 { background: linear-gradient(135deg, #db2777, #9d174d); }
+    .g-CUSTOM-3 { background: linear-gradient(135deg, #4f46e5, #312e81); }
+    .g-CUSTOM-4 { background: linear-gradient(135deg, #65a30d, #3f6212); }
+    .g-CUSTOM-5 { background: linear-gradient(135deg, #e11d48, #881337); }
+    .g-기타 { background: #475569; }
+
+    .badge-status {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      backdrop-filter: blur(6px);
+    }
+
+    .s-done { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.48); }
+    .s-wip { background: rgba(245, 158, 11, 0.24); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.48); }
+    .s-box { background: rgba(15, 23, 42, 0.82); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.4); }
+    .s-pre { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.48); }
+
+    .photo-pill {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(9, 13, 22, 0.82);
+      color: #cbd5e1;
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .kit-body {
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .kit-series {
+      font-size: 11.5px;
+      color: var(--sky);
+      font-weight: 700;
+    }
+
+    .kit-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      line-height: 1.35;
+    }
+
+    .kit-name:hover {
+      color: #93c5fd;
+    }
+
+    .kit-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .kit-dates {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .tag-paint {
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .tag-topcoat {
+      border-color: rgba(20, 184, 166, 0.45);
+      color: #99f6e4;
+      background: rgba(20, 184, 166, 0.12);
+    }
+
+    .tag-decal {
+      border-color: rgba(139, 92, 246, 0.45);
+      color: #ddd6fe;
+      background: rgba(139, 92, 246, 0.14);
+    }
+
+    .tag-option {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .kit-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.65);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mini-btn {
+      font-size: 12px;
+      padding: 6px 12px;
+      background: var(--panel-alt);
+      color: var(--text);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .mini-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Decal Inventory */
+    .decal-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 9px;
+    }
+
+    .maker-card {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .maker-card:hover {
+      border-color: var(--purple);
+    }
+
+    .maker-card.active {
+      border-color: var(--purple);
+      background: rgba(139, 92, 246, 0.15);
+      box-shadow: 0 0 0 1px var(--purple);
+    }
+
+    .maker-name {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .maker-count {
+      font-size: 19px;
+      font-weight: 900;
+      margin-top: 3px;
+      color: #fff;
+    }
+
+    .decal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .decal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .loc-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.15);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+
+    .status-pill-used {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .status-pill-unused {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .status-pill-partial {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    /* Yearly Summary View */
+    .year-chart-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      height: 170px;
+      padding: 24px 12px 10px;
+      background: #0b1120;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .year-bar-group {
+      flex: 1;
+      min-width: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .year-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 105px;
+    }
+
+    .y-bar {
+      width: 18px;
+      border-radius: 5px 5px 0 0;
+      transition: height 0.35s ease;
+      position: relative;
+      min-height: 4px;
+    }
+
+    .y-bar-val {
+      position: absolute;
+      top: -17px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .yearly-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .yearly-list-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .yearly-item {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .yearly-item:hover {
+      border-color: var(--sky);
+      background: #131c31;
+    }
+
+    .yearly-breakdown-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .yb-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px 10px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .yb-row:hover, .yb-row.active {
+      border-color: var(--sky);
+      background: #131c31;
+    }
+
+    .yb-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      gap: 8px;
+    }
+
+    .yb-bar-bg {
+      height: 6px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .grade-chip-inline {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #fff;
+      background: #334155;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .yearly-breakdown-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+    @media (min-width: 769px) {
+      body.phone-preview-mode .yearly-breakdown-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 700px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .modal-head h2 {
+      font-size: 17.5px;
+      font-weight: 900;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 11px;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .preview-img {
+      max-height: 175px;
+      border-radius: 10px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+    }
+
+    .img-input-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .img-url-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .done-thumb-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .done-thumb-item {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #070b14;
+    }
+
+    .done-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .done-thumb-del {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.9);
+      color: #fff;
+      font-size: 11px;
+      padding: 0;
+    }
+
+    .linked-decal-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      color: #ede9fe;
+    }
+
+    .linked-decal-chip button {
+      background: transparent;
+      color: #fca5a5;
+      padding: 0 3px;
+      font-size: 12px;
+    }
+
+    .gallery-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .detail-hero {
+      width: 100%;
+      max-height: 340px;
+      object-fit: contain;
+      background: #070b14;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .no-img {
+      color: #64748b;
+      font-size: 12.5px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* 보관위치 / 업체 관리 리스트 아이템 스타일 */
+    .manage-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #0b1120;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .manage-item-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .manage-order-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .order-btn {
+      background: var(--panel-alt);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      width: 24px;
+      height: 18px;
+      font-size: 10px;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .order-btn:hover:not(:disabled) {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .manage-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 20px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #38bdf8;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Mobile Bottom Navigation Bar */
+    .mobile-bottom-nav {
+      display: none;
+    }
+
+    /* Mobile Responsive Layout */
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: 84px;
+      }
+
+      header {
+        padding: 10px 14px;
+      }
+
+      .brand-logo {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+        border-radius: 10px;
+      }
+
+      .brand h1 {
+        font-size: 16.5px;
+      }
+
+      .brand p {
+        font-size: 11px;
+      }
+
+      .desktop-only-btn {
+        display: none !important;
+      }
+
+      .mobile-only-btn {
+        display: inline-flex !important;
+      }
+
+      .container {
+        margin: 14px auto;
+        padding: 0 12px;
+      }
+
+      .main-tabs {
+        display: none;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .stat-card {
+        padding: 12px 14px;
+      }
+
+      .stat-value {
+        font-size: 20px;
+      }
+
+      .grade-mini-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .pill-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+
+      .pill-row::-webkit-scrollbar {
+        display: none;
+      }
+
+      .pill {
+        flex-shrink: 0;
+        padding: 7px 13px;
+      }
+
+      .search-row select {
+        width: 100%;
+      }
+
+      .kit-grid,
+      .decal-grid,
+      .yearly-split {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .form-grid,
+      .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      input, select, textarea {
+        font-size: 16px;
+      }
+
+      .modal-backdrop {
+        padding: 0;
+        align-items: flex-end;
+      }
+
+      .modal {
+        max-width: 100%;
+        max-height: 92vh;
+        border-radius: 20px 20px 0 0;
+        border-bottom: none;
+        padding: 18px 14px 26px;
+      }
+
+      .mobile-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 66px;
+        background: rgba(9, 13, 22, 0.96);
+        backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        align-items: center;
+        padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+        z-index: 60;
+      }
+
+      .m-nav-item {
+        background: transparent;
+        color: var(--muted);
+        flex-direction: column;
+        gap: 3px;
+        padding: 6px 4px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .m-nav-item.active {
+        color: var(--sky);
+        background: rgba(56, 189, 248, 0.12);
+      }
+
+      .m-nav-icon {
+        font-size: 17px;
+        line-height: 1;
+      }
+
+      .m-nav-add {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: #fff !important;
+        margin: 0 6px;
+        height: 44px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+      }
+
+      .toast {
+        left: 14px;
+        right: 14px;
+        bottom: 76px;
+        text-align: center;
+      }
+    }
+
+    .mobile-menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mobile-menu-list button {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 13px 16px;
+      font-size: 14px;
+    }
+
+    /* PC 화면에서도 스마트폰에서 보는 것처럼 미리보기 프레임 제공 */
+    @media (min-width: 769px) {
+      body.phone-preview-mode {
+        background-color: #030712;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 16px 16px 32px;
+        min-height: 100vh;
+      }
+      body.phone-preview-mode .phone-mode-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 412px;
+        background: #111827;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 8px 14px;
+        margin-bottom: 10px;
+        font-size: 12.5px;
+        color: #cbd5e1;
+      }
+      body.phone-preview-mode .phone-shell {
+        width: 412px;
+        height: 810px;
+        max-height: calc(100vh - 96px);
+        border: 10px solid #1e293b;
+        border-radius: 40px;
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 0 1px #334155;
+        overflow-y: auto;
+        overflow-x: hidden;
+        position: relative;
+        background-color: var(--bg);
+        padding-bottom: 84px;
+        transform: translateZ(0);
+      }
+      body.phone-preview-mode .phone-shell::-webkit-scrollbar {
+        width: 4px;
+      }
+      body.phone-preview-mode .phone-shell::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 99px;
+      }
+      body.phone-preview-mode header { padding: 10px 14px; }
+      body.phone-preview-mode .brand-logo { width: 38px; height: 38px; font-size: 15px; border-radius: 10px; }
+      body.phone-preview-mode .brand h1 { font-size: 16.5px; }
+      body.phone-preview-mode .brand p { font-size: 11px; }
+      body.phone-preview-mode .desktop-only-btn { display: none !important; }
+      body.phone-preview-mode .mobile-only-btn { display: inline-flex !important; }
+      body.phone-preview-mode .container { margin: 14px auto; padding: 0 12px; }
+      body.phone-preview-mode .main-tabs { display: none; }
+      body.phone-preview-mode .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      body.phone-preview-mode .stat-card { padding: 12px 14px; }
+      body.phone-preview-mode .stat-value { font-size: 20px; }
+      body.phone-preview-mode .grade-mini-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      body.phone-preview-mode .pill-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+      body.phone-preview-mode .pill-row::-webkit-scrollbar { display: none; }
+      body.phone-preview-mode .pill { flex-shrink: 0; padding: 7px 13px; }
+      body.phone-preview-mode .search-row select { width: 100%; }
+      body.phone-preview-mode .kit-grid,
+      body.phone-preview-mode .decal-grid,
+      body.phone-preview-mode .yearly-split,
+      body.phone-preview-mode .form-grid,
+      body.phone-preview-mode .form-grid-3 { grid-template-columns: 1fr; gap: 12px; }
+      body.phone-preview-mode .mobile-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 66px;
+        background: rgba(9, 13, 22, 0.96);
+        backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        align-items: center;
+        padding: 4px 6px;
+        z-index: 60;
+      }
+      body.phone-preview-mode .m-nav-item {
+        background: transparent;
+        color: var(--muted);
+        flex-direction: column;
+        gap: 3px;
+        padding: 6px 4px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      body.phone-preview-mode .m-nav-item.active {
+        color: var(--sky);
+        background: rgba(56, 189, 248, 0.12);
+      }
+      body.phone-preview-mode .m-nav-icon { font-size: 17px; line-height: 1; }
+      body.phone-preview-mode .m-nav-add {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: #fff !important;
+        margin: 0 6px;
+        height: 44px;
+        border-radius: 12px;
+      }
+      body.phone-preview-mode .modal-backdrop {
+        padding: 0;
+        align-items: flex-end;
+      }
+      body.phone-preview-mode .modal {
+        max-width: 100%;
+        max-height: 90%;
+        border-radius: 20px 20px 0 0;
+        border-bottom: none;
+        padding: 18px 14px 24px;
+      }
+      body.phone-preview-mode .toast {
+        left: 14px;
+        right: 14px;
+        bottom: 76px;
+        text-align: center;
+      }
+    }
+
+    .phone-mode-banner {
+      display: none;
+    }
+
+    .desktop-switch-bar {
+      display: none;
+    }
+
+    body:not(.phone-preview-mode) .desktop-switch-bar {
+      display: flex;
+      justify-content: flex-end;
+      max-width: 1340px;
+      margin: 10px auto 0;
+      padding: 0 20px;
+    }
+
+    .sync-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      white-space: nowrap;
+    }
+
+    .sync-badge.connected {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .sync-badge.syncing {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    /* 보안 잠금(Auth Gate) 오버레이 */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 20% 20%, rgba(30, 58, 138, 0.35), transparent 45%), #060912;
+      backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .phone-mode-banner, .desktop-switch-bar {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 보안 잠금(PIN 또는 Supabase 본인 계정 로그인) 화면 -->
+  <div id="authGateOverlay" class="auth-gate hidden">
+    <div class="auth-card">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="brand-logo">GT</div>
+        <div>
+          <h2 style="font-size:18px; font-weight:900; color:#fff;">GUNPLA TOWER 보안 잠금</h2>
+          <p id="authGateSubtitle" style="font-size:12px; color:var(--muted);">승인된 관리자 인증 후 격납고에 접근합니다.</p>
+        </div>
+      </div>
+
+      <!-- PIN 잠금 폼 -->
+      <form id="pinUnlockForm" class="hidden" onsubmit="verifyPinUnlock(event)" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field">
+          <label>접속 PIN 비밀번호</label>
+          <input type="password" id="pinUnlockInput" placeholder="설정한 PIN 비밀번호 입력" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:11px;">격납고 잠금 해제</button>
+      </form>
+
+      <!-- Supabase 계정 로그인 폼 -->
+      <form id="sbAuthLoginForm" class="hidden" onsubmit="loginSupabaseAccount(event)" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field">
+          <label>Supabase 관리자 이메일</label>
+          <input type="email" id="sbLoginEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label>Supabase 비밀번호</label>
+          <input type="password" id="sbLoginPassword" placeholder="비밀번호 입력" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; padding:11px;">관리자 로그인 및 동기화</button>
+      </form>
+
+      <div id="authGateMsg" style="font-size:12px; color:#fca5a5; text-align:center; min-height:16px;"></div>
+    </div>
+  </div>
+
+  <!-- PC 브라우저에서 스마트폰 미리보기 전환 바 -->
+  <div class="phone-mode-banner">
+    <span>📱 <strong>모바일 화면 미리보기</strong> (412×810)</span>
+    <button type="button" class="btn-ghost" style="padding:5px 10px; font-size:11.5px;" onclick="togglePhonePreview(false)">PC 전체화면으로 전환</button>
+  </div>
+  <div class="desktop-switch-bar" id="desktopSwitchBar">
+    <button type="button" class="btn-ghost" style="padding:6px 12px; font-size:12px;" onclick="togglePhonePreview(true)">📱 스마트폰 화면으로 보기</button>
+  </div>
+
+  <div class="phone-shell">
+    <header>
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-logo" title="GUNPLA TOWER">GT</div>
+          <div>
+            <h1>GUNPLA TOWER</h1>
+            <p>프라탑 · 조립일정 · 습식데칼 격납고</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="sync-badge" id="headerSyncBadge" onclick="openCloudSyncModal()" style="cursor:pointer;" title="클라우드 동기화 설정">☁️ 로컬 모드</span>
+          <button class="btn-primary desktop-only-btn" onclick="openKitModal()">+ 건프라 킷 등록</button>
+          <button class="btn-ghost desktop-only-btn" onclick="openDecalModal()">+ 데칼 등록</button>
+          <button class="btn-ghost desktop-only-btn" onclick="openGradeModal()">등급 관리</button>
+          <button class="btn-purple desktop-only-btn" onclick="openMakerModal()">데칼업체 관리</button>
+          <button class="btn-ghost desktop-only-btn" onclick="openLocationModal()">보관위치 관리</button>
+          <button class="btn-ghost desktop-only-btn" onclick="openCloudSyncModal()">☁️ 동기화 설정</button>
+          <button class="btn-ghost desktop-only-btn" onclick="exportBackup()">JSON 백업</button>
+          <button class="btn-ghost desktop-only-btn" onclick="document.getElementById('importFile').click()">복원</button>
+          <button class="btn-emerald desktop-only-btn" onclick="downloadStandaloneHtml()">HTML 저장</button>
+          <button class="btn-ghost mobile-only-btn" style="padding:8px 11px; font-size:12px;" onclick="document.getElementById('mobileMenuModal').classList.add('open')">⚙️ 관리 · 동기화</button>
+          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- 데스크톱 메인 탭 -->
+      <div class="main-tabs">
+        <button class="main-tab active" id="tabHangar" onclick="switchView('hangar')">
+          건프라 격납고 (<span id="navKitCount">0</span>)
+        </button>
+        <button class="main-tab" id="tabDecals" onclick="switchView('decals')">
+          데칼 인벤토리 (<span id="navDecalCount">0</span>)
+        </button>
+        <button class="main-tab" id="tabYearly" onclick="switchView('yearly')">
+          연도별 결산 (<span id="navYearCount">0</span>개년)
+        </button>
+      </div>
+
+      <!-- ==================== VIEW 1: 건프라 격납고 ==================== -->
+      <div id="viewHangar">
+        <div class="stats-grid">
+          <div class="stat-card active-filter" id="cardStatusALL" onclick="setStatusFilter('ALL')">
+            <div class="stat-label">전체 보유 건프라</div>
+            <div class="stat-value" id="statTotal">0개</div>
+            <div class="stat-sub">총 구매액: <span id="statTotalPrice">0</span>원</div>
+          </div>
+          <div class="stat-card" id="cardStatus완성" onclick="setStatusFilter('완성')">
+            <div class="stat-label">조립·마감 완성</div>
+            <div class="stat-value" style="color:var(--green)" id="statDone">0개</div>
+            <div class="stat-sub">전체 완성률 <span id="statDoneRate">0%</span></div>
+          </div>
+          <div class="stat-card" id="cardStatus작업중" onclick="setStatusFilter('작업중')">
+            <div class="stat-label">현재 작업중 (WIP)</div>
+            <div class="stat-value" style="color:var(--amber)" id="statWip">0개</div>
+            <div class="stat-sub">조립 · 먹선 · 데칼 진행</div>
+          </div>
+          <div class="stat-card" id="cardStatus미개봉" onclick="setStatusFilter('미개봉')">
+            <div class="stat-label">프라탑 (미개봉)</div>
+            <div class="stat-value" style="color:#cbd5e1" id="statBox">0개</div>
+            <div class="stat-sub">조립 대기 킷</div>
+          </div>
+          <div class="stat-card" id="cardStatus예약중" onclick="setStatusFilter('예약중')">
+            <div class="stat-label">예약중 · 배송대기</div>
+            <div class="stat-value" style="color:var(--sky)" id="statPre">0개</div>
+            <div class="stat-sub">입고 · 배송 예정 킷</div>
+          </div>
+        </div>
+
+        <div class="progress-box">
+          <div class="progress-header">
+            <div class="progress-title">프라탑 조립 진행현황</div>
+            <div class="progress-legend">
+              <span><i class="dot" style="background:var(--green)"></i>완성 (<strong id="legDone">0</strong>)</span>
+              <span><i class="dot" style="background:var(--amber)"></i>작업중 (<strong id="legWip">0</strong>)</span>
+              <span><i class="dot" style="background:#475569"></i>미개봉 (<strong id="legBox">0</strong>)</span>
+              <span><i class="dot" style="background:var(--sky)"></i>예약중 (<strong id="legPre">0</strong>)</span>
+            </div>
+          </div>
+          <div class="stacked-bar">
+            <div class="bar-done" id="barDone" style="width:0%"></div>
+            <div class="bar-wip" id="barWip" style="width:0%"></div>
+            <div class="bar-box" id="barBox" style="width:0%"></div>
+            <div class="bar-pre" id="barPre" style="width:0%"></div>
+          </div>
+          <div class="grade-mini-grid" id="gradeProgressGrid"></div>
+        </div>
+
+        <div class="toolbar">
+          <div class="pill-row" id="gradePills"></div>
+          <div class="search-row">
+            <input type="text" id="kitSearch" placeholder="기체명, 형식번호, 작품, 옵션파츠, 도료, 마감제 검색..." oninput="renderHangar()" />
+            <select id="kitSort" onchange="renderHangar()">
+              <option value="newest">최신 등록순</option>
+              <option value="buyDate">구입일 최신순</option>
+              <option value="buyDateAsc">구입일 오래된순</option>
+              <option value="doneDate">조립완료일 최신순</option>
+              <option value="priceDesc">가격 높은순</option>
+              <option value="nameAsc">기체명 가나다순</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kit-grid" id="kitGrid"></div>
+      </div>
+
+      <!-- ==================== VIEW 2: 데칼 인벤토리 ==================== -->
+      <div id="viewDecals" class="hidden">
+        <div class="progress-box">
+          <div class="progress-header">
+            <div class="progress-title">제조사별 데칼 보유현황</div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="font-size:12.5px; color:var(--muted)">
+                총 <strong id="decalTotalTypes" style="color:#fff">0</strong>종 /
+                <strong id="decalTotalSheets" style="color:#38bdf8">0</strong>장
+              </span>
+              <button type="button" class="btn-purple" style="padding:5px 10px; font-size:11.5px;" onclick="openMakerModal()">+ 업체 관리</button>
+            </div>
+          </div>
+          <div class="decal-summary" id="makerSummaryGrid"></div>
+        </div>
+
+        <div class="toolbar">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div class="pill-row" id="locationPills" style="flex:1;"></div>
+            <button type="button" class="btn-ghost" style="padding:6px 10px; font-size:11.5px; flex-shrink:0;" onclick="openLocationModal()">위치관리</button>
+          </div>
+          <div class="search-row">
+            <input type="text" id="decalSearch" placeholder="데칼명, 배정 기체, 제조사, 보관위치 검색..." oninput="renderDecals()" />
+            <select id="decalStatusFilter" onchange="renderDecals()">
+              <option value="ALL">전체 사용상태</option>
+              <option value="미사용">미사용만 보기</option>
+              <option value="일부사용">일부사용만 보기</option>
+              <option value="사용완료">사용완료만 보기</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="decal-grid" id="decalGrid"></div>
+      </div>
+
+      <!-- ==================== VIEW 3: 연도별 결산 ==================== -->
+      <div id="viewYearly" class="hidden">
+        <div class="progress-box">
+          <div class="progress-header">
+            <div class="progress-title">연도별 구입 vs 완성 추이</div>
+            <div class="progress-legend">
+              <span><i class="dot" style="background:var(--sky)"></i>구입한 킷</span>
+              <span><i class="dot" style="background:var(--green)"></i>완성한 킷</span>
+            </div>
+          </div>
+          <div class="year-chart-wrap" id="yearChartWrap"></div>
+        </div>
+
+        <div class="toolbar">
+          <div class="pill-row" id="yearPills"></div>
+          <div class="pill-row" id="yearGradePills"></div>
+          <div class="search-row">
+            <select id="yearSeriesSelect" onchange="setYearSeriesFilter(this.value)">
+              <option value="ALL">전체 작품 / 시리즈</option>
+            </select>
+            <button type="button" class="btn-ghost" style="white-space:nowrap;" onclick="resetYearlyFilters()">필터 초기화</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="yearSummaryStats"></div>
+
+        <div class="yearly-breakdown-grid">
+          <div class="yearly-list-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
+              <h3 style="font-size:14.5px; font-weight:900; color:#e2e8f0;">🎖️ 등급별 결산 <span style="font-size:11.5px; font-weight:600; color:var(--muted);">(클릭 시 필터)</span></h3>
+              <span style="font-size:11.5px; color:var(--muted);">구입 / 완성</span>
+            </div>
+            <div id="yearGradeBreakdown" style="display:flex; flex-direction:column; gap:7px;"></div>
+          </div>
+
+          <div class="yearly-list-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
+              <h3 style="font-size:14.5px; font-weight:900; color:#e2e8f0;">🎬 작품 / 시리즈별 결산 <span style="font-size:11.5px; font-weight:600; color:var(--muted);">(클릭 시 필터)</span></h3>
+              <span style="font-size:11.5px; color:var(--muted);">구입 / 완성</span>
+            </div>
+            <div id="yearSeriesBreakdown" style="display:flex; flex-direction:column; gap:7px; max-height:320px; overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <div class="yearly-split">
+          <div class="yearly-list-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
+              <h3 style="font-size:15px; font-weight:900; color:var(--sky);">📦 <span id="yearBoughtTitle">구입한 킷</span></h3>
+              <span style="font-size:12px; color:var(--muted);" id="yearBoughtCount">0개</span>
+            </div>
+            <div id="yearBoughtList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
+          <div class="yearly-list-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
+              <h3 style="font-size:15px; font-weight:900; color:var(--green);">🏆 <span id="yearDoneTitle">완성한 킷</span></h3>
+              <span style="font-size:12px; color:var(--muted);" id="yearDoneCount">0개</span>
+            </div>
+            <div id="yearDoneList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: 모바일 관리/백업 드로어 ==================== -->
+    <div class="modal-backdrop" id="mobileMenuModal" onclick="if(event.target===this) closeModal('mobileMenuModal')">
+      <div class="modal">
+        <div class="modal-head">
+          <h2>공방 관리 · 클라우드 동기화 · 백업</h2>
+          <button class="btn-ghost" onclick="closeModal('mobileMenuModal')">✕</button>
+        </div>
+        <div class="mobile-menu-list">
+          <button class="btn-primary" onclick="closeModal('mobileMenuModal'); openKitModal();">🤖 새 건프라 킷 등록</button>
+          <button class="btn-ghost" onclick="closeModal('mobileMenuModal'); openDecalModal();">🏷️ 새 습식 데칼 등록</button>
+          <button class="btn-emerald" onclick="closeModal('mobileMenuModal'); openCloudSyncModal();">☁️ 보안 잠금 & 실시간 동기화</button>
+          <button class="btn-ghost" onclick="closeModal('mobileMenuModal'); openGradeModal();">🎖️ 건프라 등급 추가 · 순서 · 수정</button>
+          <button class="btn-purple" onclick="closeModal('mobileMenuModal'); openMakerModal();">🏭 데칼 제조사(업체) 순서 · 수정 · 삭제</button>
+          <button class="btn-ghost" onclick="closeModal('mobileMenuModal'); openLocationModal();">📦 데칼 보관위치 순서 · 수정 · 삭제</button>
+          <button class="btn-ghost" onclick="closeModal('mobileMenuModal'); exportBackup();">💾 JSON 데이터 백업</button>
+          <button class="btn-ghost" onclick="closeModal('mobileMenuModal'); document.getElementById('importFile').click();">📂 JSON 백업 불러오기</button>
+          <button class="btn-emerald" onclick="closeModal('mobileMenuModal'); downloadStandaloneHtml();">📲 현재 데이터 포함 HTML 저장</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: 클라우드 실시간 동기화 & 보안 잠금 ==================== -->
+    <div class="modal-backdrop" id="cloudSyncModal" style="z-index: 130;">
+      <div class="modal" style="max-width: 560px;">
+        <div class="modal-head">
+          <h2>🔒 보안 잠금 & 실시간 동기화 설정</h2>
+          <button class="btn-ghost" onclick="closeModal('cloudSyncModal')">✕</button>
+        </div>
+        <div style="background:#0b1120; border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-size:12.5px; color:#cbd5e1; margin-bottom:14px; line-height:1.6;">
+          <div><strong>현재 상태:</strong> <span id="syncDetailStatus" style="color:var(--sky);">로컬 브라우저 저장 모드</span></div>
+          <div id="syncDiagnosticBox" class="hidden" style="margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; font-size:12px; line-height:1.5;"></div>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">GitHub Pages 공개 배포 시 외부 열람을 막으려면 <strong>① PIN 잠금</strong> 또는 <strong>② Supabase 본인 계정 로그인 전용 모드</strong>를 활성화하세요.</div>
+        </div>
+
+        <!-- 1. 간편 PIN 잠금 설정 -->
+        <div style="background:#0b1120; border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:14px;">
+          <div style="font-size:13px; font-weight:800; color:#fff; margin-bottom:8px;">① 간편 화면 PIN 비밀번호 잠금 (HTML 파일 내장 지원)</div>
+          <div style="display:flex; gap:6px;">
+            <input type="password" id="pinSetInput" placeholder="새 PIN 입력 (비우고 해제 가능)" />
+            <button type="button" class="btn-purple" style="white-space:nowrap;" onclick="savePinLock()">PIN 설정</button>
+            <button type="button" class="btn-ghost" style="white-space:nowrap;" onclick="clearPinLock()">PIN 해제</button>
+          </div>
+        </div>
+
+        <!-- 2. Supabase 연결 및 회원 전용 Auth 잠금 -->
+        <form id="cloudSyncForm" onsubmit="saveCloudConfig(event)">
+          <div class="form-grid">
+            <div class="field form-full">
+              <label>Supabase Project URL</label>
+              <input type="url" id="sbUrlInput" placeholder="https://xxxxxxxxxxxx.supabase.co" />
+            </div>
+            <div class="field form-full">
+              <label>Supabase Anon Public Key</label>
+              <input type="text" id="sbKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." />
+            </div>
+            <div class="field">
+              <label>동기화 방 ID</label>
+              <input type="text" id="sbRoomInput" placeholder="예: my-gunpla-tower-2026" />
+            </div>
+            <div class="field">
+              <label>접근 보안 모드</label>
+              <select id="sbAuthModeSelect">
+                <option value="public">방 ID 동기화 모드</option>
+                <option value="auth">🔒 본인 이메일/비밀번호 로그인 전용 (권장)</option>
+              </select>
+            </div>
+          </div>
+          <details style="margin-top:12px; background:#0b1120; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:12px; color:var(--muted);">
+            <summary style="cursor:pointer; font-weight:700; color:#e2e8f0;">📋 본인 전용 보안 SQL 정책 보기 (Supabase SQL Editor에 붙여넣기)</summary>
+            <pre style="margin-top:8px; background:#070b14; padding:10px; border-radius:8px; overflow-x:auto; color:#7dd3fc; font-size:11px; line-height:1.45;">-- 1. 테이블 생성
+create table if not exists gunpla_sync (
+  id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table gunpla_sync enable row level security;
+
+-- 2. [강력 보안] Supabase Authentication에 내 계정 1개만 만든 뒤 아래 실행
+-- (로그인한 본인만 읽기/쓰기 가능, 외부인은 절대 접근 불가)
+drop policy if exists "public_sync" on gunpla_sync;
+create policy "owner_only_sync" on gunpla_sync
+  for all to authenticated
+  using (true) with check (true);</pre>
+          </details>
+          <div class="modal-actions" style="flex-wrap:wrap; justify-content:space-between;">
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-ghost" onclick="syncFromCloud(true)">⬇️ 가져오기</button>
+              <button type="button" class="btn-ghost" onclick="syncToCloud(true)">⬆️ 올리기</button>
+              <button type="button" class="btn-ghost" id="sbLogoutBtn" onclick="logoutSupabaseAccount()" style="display:none;">🔒 로그아웃(잠금)</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-danger" onclick="disconnectCloudSync()">연결 해제</button>
+              <button type="submit" class="btn-primary">설정 저장 및 동기화</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: 건프라 킷 등록 / 수정 ==================== -->
+    <div class="modal-backdrop" id="kitModal">
+      <div class="modal">
+        <div class="modal-head">
+          <h2 id="kitModalTitle">건프라 킷 등록</h2>
+          <button type="button" class="btn-ghost" onclick="closeModal('kitModal')">✕</button>
+        </div>
+        <form id="kitForm" onsubmit="saveKit(event)">
+          <input type="hidden" id="kitId" />
+          <div class="form-grid">
+            <div class="field">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <label style="margin-bottom:0;">등급 *</label>
+                <button type="button" class="mini-btn" style="padding:2px 8px; font-size:11px;" onclick="openGradeModal()">등급 관리</button>
+              </div>
+              <select id="kitGrade" required></select>
+            </div>
+            <div class="field">
+              <label>진행 상태 *</label>
+              <select id="kitStatus" required onchange="handleKitStatusChange(this.value)">
+                <option value="예약중">예약중 (배송대기)</option>
+                <option value="미개봉" selected>미개봉 (프라탑)</option>
+                <option value="작업중">작업중</option>
+                <option value="완성">완성</option>
+              </select>
+            </div>
+            <div class="field form-full">
+              <label>기체명 / 제품명 *</label>
+              <input type="text" id="kitName" placeholder="예: MG 풀아머 더블제타 Ver.Ka" required />
+            </div>
+            <div class="field">
+              <label>형식번호 (Model No.)</label>
+              <input type="text" id="kitModelNo" placeholder="예: FA-010S, ZGMF-X10A" />
+            </div>
+            <div class="field">
+              <label>등장 작품 / 시리즈</label>
+              <input type="text" id="kitSeries" placeholder="예: 기동전사 건담 ZZ" />
+            </div>
+            <div class="field">
+              <label>제조사</label>
+              <input type="text" id="kitMaker" value="반다이" placeholder="반다이" />
+            </div>
+            <div class="field">
+              <label>구매 가격 (원)</label>
+              <input type="number" id="kitPrice" placeholder="0" min="0" />
+            </div>
+            <div class="field form-full" id="kitExpectedDateWrap">
+              <label>배송 / 입고 예정일 (예약중 킷 안내용 · 선택 사항)</label>
+              <input type="text" id="kitExpectedDate" placeholder="예: 2026년 12월 중순, 2027년 1분기 예정" />
+            </div>
+            <div class="form-full form-grid-3">
+              <div class="field">
+                <label>구입(예약) 일자</label>
+                <input type="date" id="kitBuyDate" />
+              </div>
+              <div class="field">
+                <label>조립 시작일자</label>
+                <input type="date" id="kitStartDate" />
+              </div>
+              <div class="field">
+                <label>조립 완료일자</label>
+                <input type="date" id="kitEndDate" />
+              </div>
+            </div>
+            <div class="field form-full">
+              <label>사용 도료 / 마커 (쉼표 구분)</label>
+              <input type="text" id="kitPaints" placeholder="예: 디스파이어 메탈릭 실버, 타미야 패널라인 블랙" />
+            </div>
+            <div class="field form-full">
+              <label>마감제 (쉼표 구분)</label>
+              <input type="text" id="kitTopcoats" placeholder="예: 슈퍼클리어 반광, 군제 무광 마감제" />
+            </div>
+            <div class="field form-full">
+              <label>보유 데칼 인벤토리 연동 (완성 시 자동 사용완료 전환)</label>
+              <div style="display:flex; gap:6px;">
+                <select id="kitInventoryDecalSelect" style="flex:1;"></select>
+                <button type="button" class="btn-purple" style="white-space:nowrap;" onclick="addLinkedDecalToKit()">+ 데칼 연동</button>
+              </div>
+              <div id="kitLinkedDecalsWrap" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:7px;"></div>
+            </div>
+            <div class="field form-full">
+              <label>기타 적용 습식 데칼 (직접 텍스트 입력, 쉼표 구분)</label>
+              <input type="text" id="kitDecals" placeholder="예: 델피데칼 홀로그램, 반다이 정품 습식" />
+              <div id="quickMakerInsert" style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;"></div>
+            </div>
+            <div class="field form-full">
+              <label>귀속 옵션파츠 / 확장세트 (쉼표 구분)</label>
+              <input type="text" id="kitOptionParts" placeholder="예: 하이퍼 메가 바주카 런처, 확장 이펙트 유닛, LED 유닛" />
+            </div>
+            <div class="field form-full">
+              <label>박스아트 등록 (웹 이미지 주소 또는 파일 첨부 · 미등록 시 자동 생성)</label>
+              <div class="img-input-box">
+                <div class="img-url-row">
+                  <input type="url" id="kitBoxUrlInput" placeholder="https://... 웹 이미지 주소 입력" oninput="syncBoxUrl(this.value)" />
+                  <button type="button" class="btn-ghost" style="white-space:nowrap;" onclick="applyBoxUrl()">적용</button>
+                  <button type="button" class="btn-danger" style="white-space:nowrap; padding:8px 10px;" onclick="clearBoxImg()">초기화</button>
+                </div>
+                <input type="file" id="kitBoxFileInput" accept="image/*" onchange="handleImageUpload(event, 'box')" />
+                <img id="previewBox" class="preview-img hidden" alt="박스아트 미리보기" onerror="handleImgPreviewError(this)" />
+              </div>
+            </div>
+            <div class="field form-full">
+              <label>완성 사진 등록 (웹 이미지 주소 추가 또는 파일 다중 첨부)</label>
+              <div class="img-input-box">
+                <div class="img-url-row">
+                  <input type="url" id="kitDoneUrlInput" placeholder="https://... 완성 사진 웹 주소 입력" onkeydown="if(event.key==='Enter'){event.preventDefault();addDoneUrl();}" />
+                  <button type="button" class="btn-ghost" style="white-space:nowrap;" onclick="addDoneUrl()">+ 추가</button>
+                </div>
+                <input type="file" id="kitDoneFileInput" accept="image/*" multiple onchange="handleImageUpload(event, 'done')" />
+                <div id="previewDoneList" class="done-thumb-strip"></div>
+              </div>
+            </div>
+            <div class="field form-full">
+              <label>작업 노트 / 메모</label>
+              <textarea id="kitMemo" rows="3" placeholder="게이트 정리, 패널라인, 부분도색 및 마감 작업 메모"></textarea>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-ghost" onclick="closeModal('kitModal')">취소</button>
+            <button type="submit" class="btn-primary">저장하기</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: 기체 상세 갤러리 ==================== -->
+    <div class="modal-backdrop" id="detailModal">
+      <div class="modal">
+        <div class="modal-head">
+          <h2 id="detailTitle">기체 상세 정보</h2>
+          <button class="btn-ghost" onclick="closeModal('detailModal')">✕</button>
+        </div>
+        <div class="gallery-tabs" id="detailGalleryTabs"></div>
+        <img id="detailImg" class="detail-hero hidden" alt="건프라 상세 이미지" />
+        <div id="detailNoImg" class="no-img hidden" style="background:#070b14;border-radius:12px;padding:34px;border:1px solid var(--border);">
+          등록된 완성 사진이 없습니다. [수정하기]에서 완성 사진을 등록해 보세요.
+        </div>
+        <div id="detailInfo" style="margin-top:14px; display:flex; flex-direction:column; gap:8px; font-size:13.5px;"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-danger" id="detailDeleteBtn">삭제</button>
+          <button type="button" class="btn-primary" id="detailEditBtn">수정하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: 습식 데칼 등록 / 수정 ==================== -->
+    <div class="modal-backdrop" id="decalModal">
+      <div class="modal">
+        <div class="modal-head">
+          <h2 id="decalModalTitle">습식 데칼 등록</h2>
+          <button class="btn-ghost" onclick="closeModal('decalModal')">✕</button>
+        </div>
+        <form id="decalForm" onsubmit="saveDecal(event)">
+          <input type="hidden" id="decalId" />
+          <div class="form-grid">
+            <div class="field form-full">
+              <label>데칼명 / 대응 기체 *</label>
+              <input type="text" id="decalName" placeholder="예: MG 풀아머 더블제타 Ver.Ka 전용 데칼" required />
+            </div>
+            <div class="field">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <label style="margin-bottom:0;">데칼 제조사 (업체) *</label>
+                <button type="button" class="mini-btn" style="padding:2px 8px; font-size:11px;" onclick="openMakerModal()">업체 관리</button>
+              </div>
+              <select id="decalMaker" required></select>
+            </div>
+            <div class="field">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <label style="margin-bottom:0;">보관위치 *</label>
+                <button type="button" class="mini-btn" style="padding:2px 8px; font-size:11px;" onclick="openLocationModal()">위치 관리</button>
+              </div>
+              <select id="decalLocation" required></select>
+            </div>
+            <div class="field">
+              <label>보유 수량 (장)</label>
+              <input type="number" id="decalQty" value="1" min="1" />
+            </div>
+            <div class="field">
+              <label>사용 여부</label>
+              <select id="decalUsed">
+                <option value="미사용">미사용 (보관중)</option>
+                <option value="일부사용">일부 사용 (여분 보관)</option>
+                <option value="사용완료">사용 완료</option>
+              </select>
+            </div>
+            <div class="field form-full">
+              <label>배정(연동) 보유 건프라 킷 (선택 사항)</label>
+              <select id="decalLinkedKit">
+                <option value="">-- 배정할 킷 없음 --</option>
+              </select>
+            </div>
+            <div class="field form-full">
+              <label>메모 (홀로그램/금박 옵션, 구입처 등)</label>
+              <input type="text" id="decalMemo" placeholder="예: 홀로그램 버전, 마크세터 필수" />
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-ghost" onclick="closeModal('decalModal')">취소</button>
+            <button type="submit" class="btn-primary">저장하기</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: 데칼 제조사(업체) 관리 ==================== -->
+    <div class="modal-backdrop" id="makerModal" style="z-index: 120;">
+      <div class="modal" style="max-width:500px;">
+        <div class="modal-head">
+          <h2>데칼 제조사(업체) 관리</h2>
+          <button class="btn-ghost" onclick="closeModal('makerModal')">✕</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input type="text" id="newMakerInput" placeholder="새 업체명 (예: 모델링홀릭, 심프)" onkeydown="if(event.key==='Enter'){event.preventDefault();addMaker();}" />
+          <button type="button" class="btn-primary" onclick="addMaker()" style="white-space:nowrap;">추가</button>
+        </div>
+        <div id="makerList" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: 보관위치 카테고리 관리 ==================== -->
+    <div class="modal-backdrop" id="locationModal" style="z-index: 120;">
+      <div class="modal" style="max-width:500px;">
+        <div class="modal-head">
+          <h2>데칼 보관위치 관리</h2>
+          <button class="btn-ghost" onclick="closeModal('locationModal')">✕</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input type="text" id="newLocInput" placeholder="새 보관위치 (예: A4 클리어파일 2권)" onkeydown="if(event.key==='Enter'){event.preventDefault();addLocation();}" />
+          <button type="button" class="btn-primary" onclick="addLocation()" style="white-space:nowrap;">추가</button>
+        </div>
+        <div id="locationList" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: 건프라 등급 관리 ==================== -->
+    <div class="modal-backdrop" id="gradeModal" style="z-index: 125;">
+      <div class="modal" style="max-width:520px;">
+        <div class="modal-head">
+          <h2>건프라 등급 및 박스아트 색상 관리</h2>
+          <button class="btn-ghost" onclick="closeModal('gradeModal')">✕</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px; background:#0b1120; padding:12px; border-radius:12px; border:1px solid var(--border);">
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="newGradeInput" placeholder="새 등급명 (예: EG, FULL MECHANICS, RE/100)" onkeydown="if(event.key==='Enter'){event.preventDefault();addGrade();}" />
+            <button type="button" class="btn-primary" onclick="addGrade()" style="white-space:nowrap;">추가</button>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:11.5px; color:var(--muted); font-weight:700;">자동 박스아트 배경색:</span>
+            <div id="newGradeColorSwatches" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"></div>
+          </div>
+        </div>
+        <div id="gradeList" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- 커스텀 확인 모달 -->
+    <div class="modal-backdrop" id="confirmModal" style="z-index: 150;">
+      <div class="modal" style="max-width: 400px;">
+        <div class="modal-head">
+          <h2 id="confirmTitle">확인</h2>
+          <button class="btn-ghost" onclick="closeModal('confirmModal')">✕</button>
+        </div>
+        <p id="confirmMsg" style="font-size: 14px; color: #cbd5e1; line-height: 1.6;"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal('confirmModal')">취소</button>
+          <button type="button" class="btn-danger" id="confirmYesBtn">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 모바일 하단 고정 네비게이션 바 -->
+    <nav class="mobile-bottom-nav" aria-label="모바일 하단 메뉴">
+      <button type="button" class="m-nav-item active" id="mNavHangar" onclick="switchView('hangar')">
+        <span class="m-nav-icon">🤖</span>
+        <span>격납고 (<span id="mNavKitCount">0</span>)</span>
+      </button>
+      <button type="button" class="m-nav-item" id="mNavDecals" onclick="switchView('decals')">
+        <span class="m-nav-icon">🏷️</span>
+        <span>데칼 (<span id="mNavDecalCount">0</span>)</span>
+      </button>
+      <button type="button" class="m-nav-item" id="mNavYearly" onclick="switchView('yearly')">
+        <span class="m-nav-icon">📊</span>
+        <span>연도결산</span>
+      </button>
+      <button type="button" class="m-nav-item m-nav-add" onclick="openQuickAddFromMobile()">
+        <span class="m-nav-icon">＋</span>
+        <span>빠른 등록</span>
+      </button>
+    </nav>
+
+    <div class="toast" id="toastBox"></div>
+  </div><!-- /.phone-shell -->
+
+  <script id="embedded-data" type="application/json">null</script>
+
+  <script>
+    let cloudConfig = { url: '', key: '', room: '', authMode: 'public' };
+    let sbAccessToken = '';
+    let sbUserEmail = '';
+    let localPinHash = '';
+    let isSessionUnlocked = false;
+    let lastLocalUpdatedAt = 0;
+    try {
+      const savedCfg = window.localStorage.getItem('gt_cloud_cfg_v1');
+      if (savedCfg) cloudConfig = { authMode: 'public', ...JSON.parse(savedCfg) };
+      sbAccessToken = window.localStorage.getItem('gt_sb_token_v1') || '';
+      sbUserEmail = window.localStorage.getItem('gt_sb_email_v1') || '';
+      localPinHash = window.localStorage.getItem('gt_pin_hash_v1') || '';
+      lastLocalUpdatedAt = Number(window.localStorage.getItem('gt_updated_at_v1') || 0);
+    } catch (e) {}
+
+    function simpleHashPin(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'gtpin_' + (h >>> 0).toString(16);
+    }
+
+    function evaluateSecurityGate() {
+      const overlay = document.getElementById('authGateOverlay');
+      const pinForm = document.getElementById('pinUnlockForm');
+      const sbForm = document.getElementById('sbAuthLoginForm');
+      const sub = document.getElementById('authGateSubtitle');
+      const msg = document.getElementById('authGateMsg');
+      if (!overlay) return;
+      msg.textContent = '';
+
+      const needSbAuth = isCloudConfigured() && cloudConfig.authMode === 'auth' && !sbAccessToken;
+      const needPin = Boolean(localPinHash) && !isSessionUnlocked;
+
+      if (needSbAuth) {
+        sub.textContent = 'Supabase 관리자 계정으로 로그인해야 열람할 수 있습니다.';
+        pinForm.classList.add('hidden');
+        sbForm.classList.remove('hidden');
+        overlay.classList.remove('hidden');
+      } else if (needPin) {
+        sub.textContent = '설정된 PIN 비밀번호를 입력해 잠금을 해제하세요.';
+        sbForm.classList.add('hidden');
+        pinForm.classList.remove('hidden');
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function savePinLock() {
+      const val = document.getElementById('pinSetInput').value.trim();
+      if (!val) {
+        showToast('설정할 PIN 비밀번호를 입력해 주세요.');
+        return;
+      }
+      localPinHash = simpleHashPin(val);
+      isSessionUnlocked = true;
+      try { window.localStorage.setItem('gt_pin_hash_v1', localPinHash); } catch (e) {}
+      document.getElementById('pinSetInput').value = '';
+      showToast('PIN 화면 잠금이 설정되었습니다. (HTML 저장 시 파일에도 잠금이 유지됩니다)');
+    }
+
+    function clearPinLock() {
+      localPinHash = '';
+      isSessionUnlocked = true;
+      try { window.localStorage.removeItem('gt_pin_hash_v1'); } catch (e) {}
+      showToast('PIN 화면 잠금이 해제되었습니다.');
+    }
+
+    function verifyPinUnlock(e) {
+      e.preventDefault();
+      const val = document.getElementById('pinUnlockInput').value.trim();
+      if (simpleHashPin(val) === localPinHash) {
+        isSessionUnlocked = true;
+        document.getElementById('pinUnlockInput').value = '';
+        evaluateSecurityGate();
+        showToast('잠금이 해제되었습니다.');
+      } else {
+        document.getElementById('authGateMsg').textContent = 'PIN 비밀번호가 일치하지 않습니다.';
+      }
+    }
+
+    async function loginSupabaseAccount(e) {
+      e.preventDefault();
+      const email = document.getElementById('sbLoginEmail').value.trim();
+      const password = document.getElementById('sbLoginPassword').value;
+      const msgEl = document.getElementById('authGateMsg');
+      msgEl.textContent = '로그인 확인중...';
+      try {
+        const res = await fetch(`${cloudConfig.url}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: {
+            'apikey': cloudConfig.key,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.access_token) {
+          throw new Error(data.error_description || data.msg || '이메일 또는 비밀번호를 확인해 주세요.');
+        }
+        sbAccessToken = data.access_token;
+        sbUserEmail = email;
+        isSessionUnlocked = true;
+        try {
+          window.localStorage.setItem('gt_sb_token_v1', sbAccessToken);
+          window.localStorage.setItem('gt_sb_email_v1', sbUserEmail);
+        } catch (err) {}
+        document.getElementById('sbLoginPassword').value = '';
+        evaluateSecurityGate();
+        await syncFromCloud(true);
+      } catch (err) {
+        msgEl.textContent = err.message || '로그인에 실패했습니다.';
+      }
+    }
+
+    function logoutSupabaseAccount() {
+      sbAccessToken = '';
+      sbUserEmail = '';
+      isSessionUnlocked = false;
+      try {
+        window.localStorage.removeItem('gt_sb_token_v1');
+        window.localStorage.removeItem('gt_sb_email_v1');
+      } catch (e) {}
+      closeModal('cloudSyncModal');
+      evaluateSecurityGate();
+      showToast('로그아웃 및 화면 잠금 처리되었습니다.');
+    }
+
+    function getSupabaseHeaders(extra = {}) {
+      const token = (cloudConfig.authMode === 'auth' && sbAccessToken) ? sbAccessToken : cloudConfig.key;
+      return {
+        'apikey': cloudConfig.key,
+        'Authorization': `Bearer ${token}`,
+        ...extra
+      };
+    }
+
+    let currentView = 'hangar';
+    let selectedGrade = 'ALL';
+    let selectedStatus = 'ALL';
+    let selectedMaker = 'ALL';
+    let selectedLocation = 'ALL';
+    let selectedYear = 'ALL';
+    let selectedYearGrade = 'ALL';
+    let selectedYearSeries = 'ALL';
+    let tempBoxImg = '';
+    let tempDoneImgs = [];
+    let tempLinkedDecalIds = [];
+    let currentDetailKit = null;
+    let editingLocationIdx = null;
+    let editingMakerIdx = null;
+    let editingGradeIdx = null;
+
+    const DEFAULT_GRADES = ['PG', 'MGEX', 'MG', 'RG', 'HG', 'MGSD', 'SD', '기타'];
+    const DEFAULT_MAKERS = ['반다이 정품', '델피데칼', 'G-Rework', 'Evo', '플레임', '설산', '하이큐파츠', '기타'];
+    const DEFAULT_LOCATIONS = ['A4 데칼 바인더', '툴박스 1단 서랍', '지퍼백 분류함', '킷 박스 내부 동봉'];
+
+    const GRADE_COLOR_PRESETS = [
+      { id: 'red',     label: '레드',     c1: '#2a0808', c2: '#7f1d1d', accent: '#f87171', badge: 'linear-gradient(135deg, #dc2626, #991b1b)' },
+      { id: 'purple',  label: '퍼플',     c1: '#1e0b36', c2: '#581c87', accent: '#c084fc', badge: 'linear-gradient(135deg, #9333ea, #6b21a8)' },
+      { id: 'blue',    label: '블루',     c1: '#09152b', c2: '#1d4ed8', accent: '#60a5fa', badge: 'linear-gradient(135deg, #2563eb, #1d4ed8)' },
+      { id: 'cyan',    label: '시안',     c1: '#06242e', c2: '#0e7490', accent: '#22d3ee', badge: 'linear-gradient(135deg, #0891b2, #0e7490)' },
+      { id: 'emerald', label: '에메랄드', c1: '#05261c', c2: '#047857', accent: '#34d399', badge: 'linear-gradient(135deg, #059669, #047857)' },
+      { id: 'orange',  label: '오렌지',   c1: '#2c1205', c2: '#c2410c', accent: '#fb923c', badge: 'linear-gradient(135deg, #f97316, #ea580c)' },
+      { id: 'amber',   label: '골드',     c1: '#291a03', c2: '#b45309', accent: '#fbbf24', badge: 'linear-gradient(135deg, #d97706, #b45309)' },
+      { id: 'pink',    label: '핑크',     c1: '#2e081d', c2: '#9d174d', accent: '#f472b6', badge: 'linear-gradient(135deg, #db2777, #9d174d)' },
+      { id: 'indigo',  label: '인디고',   c1: '#141236', c2: '#3730a3', accent: '#818cf8', badge: 'linear-gradient(135deg, #4f46e5, #3730a3)' },
+      { id: 'teal',    label: '틸그린',   c1: '#042624', c2: '#115e59', accent: '#2dd4bf', badge: 'linear-gradient(135deg, #0d9488, #115e59)' },
+      { id: 'slate',   label: '슬레이트', c1: '#0f172a', c2: '#334155', accent: '#94a3b8', badge: '#475569' }
+    ];
+
+    const DEFAULT_GRADE_PRESET_MAP = {
+      PG: 'red',
+      MGEX: 'purple',
+      MG: 'blue',
+      RG: 'cyan',
+      HG: 'emerald',
+      MGSD: 'orange',
+      SD: 'amber',
+      EG: 'teal',
+      FM: 'indigo',
+      'FULL MECHANICS': 'indigo',
+      'RE/100': 'cyan',
+      '기타': 'slate'
+    };
+
+    const GRADE_SCALES = {
+      PG: '1/60 PERFECT GRADE',
+      MGEX: '1/100 MASTER GRADE EXTREME',
+      MG: '1/100 MASTER GRADE',
+      RG: '1/144 REAL GRADE',
+      HG: '1/144 HIGH GRADE',
+      MGSD: 'NON-SCALE MGSD',
+      SD: 'SUPER DEFORMED',
+      EG: '1/144 ENTRY GRADE',
+      FM: '1/100 FULL MECHANICS',
+      'FULL MECHANICS': '1/100 FULL MECHANICS',
+      'RE/100': '1/100 REBORN-ONE HUNDRED',
+      '기타': 'PLASTIC MODEL KIT'
+    };
+
+    function escapeXml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function escapeInlineAttr(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'");
+    }
+
+    function inferSpecMeta(k) {
+      const rawName = (k.name || '').trim();
+      const rawSeries = (k.series || '').trim();
+      let modelNo = (k.modelNo || '').trim().toUpperCase();
+      if (!modelNo) {
+        if (/프리덤|FREEDOM/i.test(rawName)) modelNo = 'ZGMF-X10A';
+        else if (/더블제타|ZZ/i.test(rawName)) modelNo = 'FA-010S';
+        else if (/뉴\s*건담|NU\s*GUNDAM/i.test(rawName)) modelNo = 'RX-93';
+        else if (/사자비|SAZABI/i.test(rawName)) modelNo = 'MSN-04';
+        else if (/퀀터|QAN/i.test(rawName)) modelNo = 'GNT-0000/FS';
+        else if (/유니콘|UNICORN/i.test(rawName)) modelNo = 'RX-0';
+        else if (/스트라이크|STRIKE/i.test(rawName)) modelNo = 'GAT-X105';
+        else if (/자쿠|ZAKU/i.test(rawName)) modelNo = 'MS-06S';
+        else if (/퍼스트|RX-78/i.test(rawName)) modelNo = 'RX-78-2';
+        else modelNo = `${k.grade || 'MS'}-UNIT`;
+      }
+
+      let engSeries = 'MOBILE SUIT GUNDAM';
+      if (/SEED/i.test(rawSeries)) engSeries = 'MOBILE SUIT GUNDAM SEED';
+      else if (/ZZ|더블제타/i.test(rawSeries)) engSeries = 'MOBILE SUIT GUNDAM ZZ';
+      else if (/역습의\s*샤아|CCA/i.test(rawSeries)) engSeries = "CHAR'S COUNTERATTACK";
+      else if (/00|더블오/i.test(rawSeries)) engSeries = 'MOBILE SUIT GUNDAM 00';
+      else if (/UC|유니콘/i.test(rawSeries)) engSeries = 'MOBILE SUIT GUNDAM UC';
+      else if (/철혈/i.test(rawSeries)) engSeries = 'IRON-BLOODED ORPHANS';
+      else if (/수성의\s*마녀/i.test(rawSeries)) engSeries = 'THE WITCH FROM MERCURY';
+      else if (/^[A-Za-z0-9\s\-:'/.]+$/.test(rawSeries) && rawSeries) engSeries = rawSeries.toUpperCase();
+
+      return { modelNo, engSeries };
+    }
+
+    function generateAutoBoxArt(k) {
+      const theme = getGradeTheme(k.grade);
+      const spec = inferSpecMeta(k);
+      const titleText = escapeXml((k.name || 'MOBILE SUIT').toUpperCase().slice(0, 26));
+      const modelText = escapeXml(spec.modelNo);
+      const seriesText = escapeXml(spec.engSeries.slice(0, 34));
+      const scaleText = escapeXml(theme.scale);
+      const gradeText = escapeXml(k.grade || 'MG');
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${theme.c1}"/>
+            <stop offset="100%" stop-color="${theme.c2}"/>
+          </linearGradient>
+          <pattern id="dia" width="36" height="36" patternUnits="userSpaceOnUse">
+            <polygon points="18,2 34,18 18,34 2,18" fill="none" stroke="${theme.accent}" stroke-opacity="0.16" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="640" height="360" fill="url(#bg)"/>
+        <rect width="640" height="360" fill="url(#dia)"/>
+        <polygon points="320,34 466,180 320,326 174,180" fill="rgba(9,13,22,0.55)" stroke="${theme.accent}" stroke-width="2" stroke-opacity="0.65"/>
+        <polygon points="320,52 448,180 320,308 192,180" fill="none" stroke="${theme.accent}" stroke-width="1" stroke-dasharray="6 4" stroke-opacity="0.45"/>
+        <text x="320" y="132" fill="${theme.accent}" font-family="monospace, sans-serif" font-weight="800" font-size="13" text-anchor="middle" letter-spacing="3">${gradeText} // ${scaleText}</text>
+        <text x="320" y="176" fill="#ffffff" font-family="monospace, sans-serif" font-weight="900" font-size="34" text-anchor="middle" letter-spacing="2">${modelText}</text>
+        <line x1="230" y1="191" x2="410" y2="191" stroke="${theme.accent}" stroke-width="1.5" stroke-opacity="0.7"/>
+        <text x="320" y="216" fill="#e2e8f0" font-family="sans-serif" font-weight="800" font-size="16" text-anchor="middle">${titleText}</text>
+        <text x="320" y="242" fill="#94a3b8" font-family="monospace, sans-serif" font-weight="700" font-size="11" text-anchor="middle" letter-spacing="1.5">${seriesText}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function generateAutoCompletedCover(k) {
+      const spec = inferSpecMeta(k);
+      const titleText = escapeXml((k.name || 'COMPLETED BUILD').toUpperCase().slice(0, 26));
+      const modelText = escapeXml(spec.modelNo);
+      const endText = escapeXml(k.endDate ? `COMPLETED: ${k.endDate}` : 'COMPLETED BUILD // HANGAR ARCHIVE');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+        <defs>
+          <linearGradient id="cbg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#041f1a"/>
+            <stop offset="100%" stop-color="#065f46"/>
+          </linearGradient>
+          <pattern id="cdia" width="36" height="36" patternUnits="userSpaceOnUse">
+            <polygon points="18,2 34,18 18,34 2,18" fill="none" stroke="#34d399" stroke-opacity="0.18" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="640" height="360" fill="url(#cbg)"/>
+        <rect width="640" height="360" fill="url(#cdia)"/>
+        <polygon points="320,38 462,180 320,322 178,180" fill="rgba(6,15,24,0.62)" stroke="#34d399" stroke-width="2" stroke-opacity="0.75"/>
+        <text x="320" y="135" fill="#6ee7b7" font-family="monospace, sans-serif" font-weight="800" font-size="13" text-anchor="middle" letter-spacing="3">COMPLETED BUILD</text>
+        <text x="320" y="177" fill="#ffffff" font-family="monospace, sans-serif" font-weight="900" font-size="32" text-anchor="middle" letter-spacing="2">${modelText}</text>
+        <line x1="230" y1="191" x2="410" y2="191" stroke="#34d399" stroke-width="1.5" stroke-opacity="0.75"/>
+        <text x="320" y="216" fill="#ecfdf5" font-family="sans-serif" font-weight="800" font-size="16" text-anchor="middle">${titleText}</text>
+        <text x="320" y="242" fill="#a7f3d0" font-family="monospace, sans-serif" font-weight="700" font-size="11" text-anchor="middle" letter-spacing="1.5">${endText}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const SAMPLE_KITS = [
+      {
+        id: 'k1',
+        grade: 'MGSD',
+        status: '완성',
+        name: 'MGSD 프리덤 건담',
+        modelNo: 'ZGMF-X10A',
+        series: '기동전사 건담 SEED',
+        maker: '반다이',
+        buyDate: '2026-02-15',
+        startDate: '2026-02-18',
+        endDate: '2026-02-24',
+        price: 52000,
+        paints: ['디스파이어 메탈릭 실버', '타미야 패널라인 블랙'],
+        topcoats: ['슈퍼클리어 반광'],
+        linkedDecalIds: ['d1'],
+        decals: [],
+        memo: '프레임 디테일 부분도색 후 습식데칼 및 반광 마감 완료',
+        boxImg: '',
+        doneImgs: []
+      },
+      {
+        id: 'k2',
+        grade: 'MG',
+        status: '작업중',
+        name: 'MG 풀아머 더블제타 Ver.Ka',
+        modelNo: 'FA-010S',
+        series: '기동전사 건담 ZZ',
+        maker: '반다이',
+        buyDate: '2026-04-10',
+        startDate: '2026-04-15',
+        endDate: '',
+        price: 96000,
+        paints: ['모모델링 화이트 서페이서', '가이아노츠 건메탈'],
+        topcoats: ['군제 무광 마감제'],
+        linkedDecalIds: ['d2'],
+        decals: [],
+        memo: '소체 가조립 및 패널라인 리스크라이빙 진행중',
+        boxImg: '',
+        doneImgs: []
+      },
+      {
+        id: 'k3',
+        grade: 'PG',
+        status: '미개봉',
+        name: 'PG UNLEASHED 1/60 뉴 건담',
+        modelNo: 'RX-93',
+        series: '기동전사 건담 역습의 샤아',
+        maker: '반다이',
+        buyDate: '2026-09-20',
+        startDate: '',
+        endDate: '',
+        price: 330000,
+        paints: [],
+        topcoats: [],
+        linkedDecalIds: [],
+        decals: ['델피데칼 PGU 뉴건담 전용'],
+        memo: '프라탑 1순위 보관중',
+        boxImg: '',
+        doneImgs: []
+      }
+    ];
+
+    const SAMPLE_DECALS = [
+      { id: 'd1', name: 'MGSD 프리덤 건담 홀로그램 데칼', maker: '델피데칼', location: 'A4 데칼 바인더', qty: 1, used: '사용완료', linkedKitId: 'k1', memo: '여분 코션 일부 보관' },
+      { id: 'd2', name: 'MG 풀아머 더블제타 Ver.Ka 정품 데칼', maker: '반다이 정품', location: '킷 박스 내부 동봉', qty: 1, used: '미사용', linkedKitId: 'k2', memo: '킷 완성 시 자동 사용완료 전환' },
+      { id: 'd3', name: '1/100 범용 코션 데칼 (레드/그레이)', maker: '하이큐파츠', location: '툴박스 1단 서랍', qty: 3, used: '일부사용', linkedKitId: '', memo: 'MG/RG 공용 디테일업' }
+    ];
+
+    const memoryStore = {};
+    function readStore(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return memoryStore[key] !== undefined ? memoryStore[key] : JSON.parse(JSON.stringify(fallback));
+    }
+
+    function writeStore(key, val) {
+      memoryStore[key] = val;
+      try {
+        window.localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    function readObjStore(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return memoryStore[key] !== undefined ? memoryStore[key] : { ...fallback };
+    }
+
+    let kits = readStore('gt_kits_v1', SAMPLE_KITS);
+    let decals = readStore('gt_decals_v1', SAMPLE_DECALS);
+    let grades = readStore('gt_grades_v1', DEFAULT_GRADES);
+    let gradeColors = readObjStore('gt_grade_colors_v1', {});
+    let makers = readStore('gt_makers_v1', DEFAULT_MAKERS);
+    let locations = readStore('gt_locations_v1', DEFAULT_LOCATIONS);
+    let selectedNewGradePreset = 'teal';
+    let editingGradePreset = 'teal';
+
+    function getAllGrades() {
+      const extra = kits.map(k => k.grade).filter(g => g && !grades.includes(g));
+      return [...grades, ...Array.from(new Set(extra))];
+    }
+
+    function darkenHex(hex, factor = 0.35) {
+      const clean = String(hex || '').replace('#', '');
+      if (clean.length !== 6) return '#0f172a';
+      const r = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(0, 2), 16) * factor)));
+      const g = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(2, 4), 16) * factor)));
+      const b = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(4, 6), 16) * factor)));
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    function lightenHex(hex, amount = 55) {
+      const clean = String(hex || '').replace('#', '');
+      if (clean.length !== 6) return '#94a3b8';
+      const r = Math.max(0, Math.min(255, parseInt(clean.slice(0, 2), 16) + amount));
+      const g = Math.max(0, Math.min(255, parseInt(clean.slice(2, 4), 16) + amount));
+      const b = Math.max(0, Math.min(255, parseInt(clean.slice(4, 6), 16) + amount));
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    function resolveGradeColorSetting(g) {
+      const saved = gradeColors && gradeColors[g];
+      if (saved) {
+        if (typeof saved === 'string' && saved.startsWith('#')) {
+          return {
+            presetId: 'custom',
+            customHex: saved,
+            c1: darkenHex(saved, 0.32),
+            c2: saved,
+            accent: lightenHex(saved, 65),
+            badge: `linear-gradient(135deg, ${lightenHex(saved, 18)}, ${saved})`
+          };
+        }
+        const found = GRADE_COLOR_PRESETS.find(p => p.id === saved);
+        if (found) return { presetId: found.id, customHex: found.c2, ...found };
+      }
+      const upper = String(g || '').trim().toUpperCase();
+      const defId = DEFAULT_GRADE_PRESET_MAP[g] || DEFAULT_GRADE_PRESET_MAP[upper];
+      if (defId) {
+        const found = GRADE_COLOR_PRESETS.find(p => p.id === defId);
+        if (found) return { presetId: found.id, customHex: found.c2, ...found };
+      }
+      let hash = 0;
+      for (let i = 0; i < String(g).length; i++) {
+        hash = ((hash << 5) - hash) + String(g).charCodeAt(i);
+        hash |= 0;
+      }
+      const autoPreset = GRADE_COLOR_PRESETS[Math.abs(hash) % (GRADE_COLOR_PRESETS.length - 1)];
+      return { presetId: autoPreset.id, customHex: autoPreset.c2, ...autoPreset };
+    }
+
+    function getGradeTheme(g) {
+      const col = resolveGradeColorSetting(g);
+      const upper = String(g || '').trim().toUpperCase();
+      const scale = GRADE_SCALES[g] || GRADE_SCALES[upper] || `${upper || 'CUSTOM'} GRADE KIT`;
+      return { c1: col.c1, c2: col.c2, accent: col.accent, scale };
+    }
+
+    function getGradeBadgeClass(g) {
+      const known = ['PG', 'MGEX', 'MG', 'RG', 'HG', 'MGSD', 'SD', 'EG', '기타'];
+      if (known.includes(g)) return 'g-' + g;
+      return 'g-CUSTOM-1';
+    }
+
+    function getGradeBadgeStyle(g) {
+      const col = resolveGradeColorSetting(g);
+      return `background:${col.badge};`;
+    }
+    let lastSyncErrorDetail = '';
+
+    function setSyncDiagnostic(msg) {
+      lastSyncErrorDetail = msg || '';
+      const box = document.getElementById('syncDiagnosticBox');
+      if (!box) return;
+      if (lastSyncErrorDetail) {
+        box.textContent = '🔍 오류 상세: ' + lastSyncErrorDetail;
+        box.classList.remove('hidden');
+      } else {
+        box.textContent = '';
+        box.classList.add('hidden');
+      }
+    }
+
+    function diagnoseSupabaseError(status, bodyText, rawErr) {
+      if (rawErr && !status) {
+        return '네트워크 연결 실패 (Project URL 형식 https://xxxx.supabase.co 확인 또는 미리보기 샌드박스 차단 여부 확인)';
+      }
+      if (status === 404 || (bodyText && bodyText.includes('gunpla_sync'))) {
+        return 'HTTP 404: Supabase에 gunpla_sync 테이블이 아직 생성되지 않았습니다. 아래 SQL 코드를 SQL Editor에서 실행해 주세요.';
+      }
+      if (status === 401) {
+        return 'HTTP 401: API Key(anon/publishable key)가 잘못되었거나 만료되었습니다.';
+      }
+      if (status === 403 || (bodyText && bodyText.includes('row-level security'))) {
+        return 'HTTP 403: RLS 보안 정책 권한 거부 — SQL Editor에서 정책(policy)을 실행했는지 확인해 주세요.';
+      }
+      return `HTTP ${status || 'ERR'}: ${bodyText ? bodyText.slice(0, 140) : (rawErr?.message || '알 수 없는 오류')}`;
+    }
+
+    function updateSyncBadge(state, text) {
+      const badge = document.getElementById('headerSyncBadge');
+      const detail = document.getElementById('syncDetailStatus');
+      if (badge) {
+        badge.className = 'sync-badge' + (state === 'connected' ? ' connected' : (state === 'syncing' ? ' syncing' : ''));
+        badge.textContent = text;
+      }
+      if (detail) {
+        detail.textContent = text;
+      }
+    }
+
+    function isCloudConfigured() {
+      return Boolean(cloudConfig && cloudConfig.url && cloudConfig.key && cloudConfig.room);
+    }
+
+    function openCloudSyncModal() {
+      document.getElementById('sbUrlInput').value = cloudConfig.url || '';
+      document.getElementById('sbKeyInput').value = cloudConfig.key || '';
+      document.getElementById('sbRoomInput').value = cloudConfig.room || 'my-gunpla-hangar';
+      document.getElementById('sbAuthModeSelect').value = cloudConfig.authMode || 'public';
+      const logoutBtn = document.getElementById('sbLogoutBtn');
+      if (logoutBtn) {
+        logoutBtn.style.display = (cloudConfig.authMode === 'auth' && sbAccessToken) ? 'inline-flex' : 'none';
+      }
+      setSyncDiagnostic(lastSyncErrorDetail);
+      if (isCloudConfigured() && !lastSyncErrorDetail) {
+        const lockTag = cloudConfig.authMode === 'auth' ? `🔒 계정잠금 (${sbUserEmail || '인증됨'})` : `☁️ 동기화 활성 (${cloudConfig.room})`;
+        updateSyncBadge('connected', lockTag);
+      } else if (!isCloudConfigured()) {
+        updateSyncBadge('local', '☁️ 로컬 모드 (미연결)');
+      }
+      document.getElementById('cloudSyncModal').classList.add('open');
+    }
+
+    async function saveCloudConfig(e) {
+      e.preventDefault();
+      const url = document.getElementById('sbUrlInput').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('sbKeyInput').value.trim();
+      const room = document.getElementById('sbRoomInput').value.trim();
+      const authMode = document.getElementById('sbAuthModeSelect').value || 'public';
+      if (!url || !key || !room) {
+        showToast('Project URL, Anon Key, 방 ID를 모두 입력해 주세요.');
+        return;
+      }
+      setSyncDiagnostic('');
+      cloudConfig = { url, key, room, authMode };
+      try {
+        window.localStorage.setItem('gt_cloud_cfg_v1', JSON.stringify(cloudConfig));
+      } catch (err) {}
+      if (authMode === 'auth' && !sbAccessToken) {
+        closeModal('cloudSyncModal');
+        evaluateSecurityGate();
+        return;
+      }
+      await syncFromCloud(true);
+    }
+
+    function disconnectCloudSync() {
+      cloudConfig = { url: '', key: '', room: '', authMode: 'public' };
+      sbAccessToken = '';
+      sbUserEmail = '';
+      setSyncDiagnostic('');
+      try {
+        window.localStorage.removeItem('gt_cloud_cfg_v1');
+        window.localStorage.removeItem('gt_sb_token_v1');
+        window.localStorage.removeItem('gt_sb_email_v1');
+      } catch (err) {}
+      updateSyncBadge('local', '☁️ 로컬 모드');
+      closeModal('cloudSyncModal');
+      showToast('클라우드 동기화 연결이 해제되었습니다.');
+    }
+
+    async function syncToCloud(manual = false) {
+      if (!isCloudConfigured()) {
+        if (manual) showToast('먼저 Supabase URL과 API 키를 입력해 주세요.');
+        return;
+      }
+      if (cloudConfig.authMode === 'auth' && !sbAccessToken) {
+        evaluateSecurityGate();
+        return;
+      }
+      updateSyncBadge('syncing', '☁️ 저장 동기화중...');
+      try {
+        const nowIso = new Date().toISOString();
+        const res = await fetch(`${cloudConfig.url}/rest/v1/gunpla_sync?on_conflict=id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates'
+          }),
+          body: JSON.stringify({
+            id: cloudConfig.room,
+            payload: { updatedAt: lastLocalUpdatedAt || Date.now(), kits, decals, grades, gradeColors, makers, locations },
+            updated_at: nowIso
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          const reason = diagnoseSupabaseError(res.status, errText, null);
+          setSyncDiagnostic(reason);
+          if ((res.status === 401 || res.status === 403) && cloudConfig.authMode === 'auth') {
+            sbAccessToken = '';
+            evaluateSecurityGate();
+            return;
+          }
+          throw new Error(reason);
+        }
+        setSyncDiagnostic('');
+        const prefix = cloudConfig.authMode === 'auth' ? '🔒' : '☁️';
+        updateSyncBadge('connected', `${prefix} 동기화됨 (${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })})`);
+        if (manual) showToast('클라우드에 현재 데이터를 업로드했습니다.');
+      } catch (err) {
+        if (!lastSyncErrorDetail) setSyncDiagnostic(diagnoseSupabaseError(0, '', err));
+        updateSyncBadge('local', '⚠️ 동기화 오류 (클릭하여 확인)');
+        if (manual) showToast('동기화 오류: ' + lastSyncErrorDetail);
+      }
+    }
+
+    async function syncFromCloud(manual = false) {
+      if (!isCloudConfigured()) {
+        if (manual) showToast('먼저 Supabase URL과 API 키를 입력해 주세요.');
+        return;
+      }
+      if (cloudConfig.authMode === 'auth' && !sbAccessToken) {
+        evaluateSecurityGate();
+        return;
+      }
+      updateSyncBadge('syncing', '☁️ 동기화 확인중...');
+      try {
+        const res = await fetch(`${cloudConfig.url}/rest/v1/gunpla_sync?id=eq.${encodeURIComponent(cloudConfig.room)}&select=payload,updated_at`, {
+          headers: getSupabaseHeaders()
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          const reason = diagnoseSupabaseError(res.status, errText, null);
+          setSyncDiagnostic(reason);
+          if ((res.status === 401 || res.status === 403) && cloudConfig.authMode === 'auth') {
+            sbAccessToken = '';
+            evaluateSecurityGate();
+            return;
+          }
+          throw new Error(reason);
+        }
+        const rows = await res.json();
+        setSyncDiagnostic('');
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+          const remote = rows[0].payload;
+          const remoteTs = Number(remote.updatedAt || 0);
+          if (manual || remoteTs > lastLocalUpdatedAt) {
+            if (Array.isArray(remote.kits)) kits = remote.kits;
+            if (Array.isArray(remote.decals)) decals = remote.decals;
+            if (Array.isArray(remote.grades) && remote.grades.length) grades = remote.grades;
+            if (remote.gradeColors && typeof remote.gradeColors === 'object') gradeColors = remote.gradeColors;
+            if (Array.isArray(remote.makers) && remote.makers.length) makers = remote.makers;
+            if (Array.isArray(remote.locations) && remote.locations.length) locations = remote.locations;
+            lastLocalUpdatedAt = remoteTs || Date.now();
+            writeStore('gt_kits_v1', kits);
+            writeStore('gt_decals_v1', decals);
+            writeStore('gt_grades_v1', grades);
+            writeStore('gt_grade_colors_v1', gradeColors);
+            writeStore('gt_makers_v1', makers);
+            writeStore('gt_locations_v1', locations);
+            try { window.localStorage.setItem('gt_updated_at_v1', String(lastLocalUpdatedAt)); } catch (e) {}
+            renderHangar();
+            renderDecals();
+            renderYearly();
+            if (manual) showToast('클라우드에서 최신 데이터를 불러왔습니다.');
+          }
+          const prefix = cloudConfig.authMode === 'auth' ? '🔒' : '☁️';
+          updateSyncBadge('connected', `${prefix} 동기화됨 (${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })})`);
+        } else {
+          await syncToCloud(manual);
+        }
+      } catch (err) {
+        if (!lastSyncErrorDetail) setSyncDiagnostic(diagnoseSupabaseError(0, '', err));
+        updateSyncBadge('local', '⚠️ 동기화 오류 (클릭하여 확인)');
+        if (manual) showToast('동기화 오류: ' + lastSyncErrorDetail);
+      }
+    }
+
+    function persistAll() {
+      lastLocalUpdatedAt = Date.now();
+      writeStore('gt_kits_v1', kits);
+      writeStore('gt_decals_v1', decals);
+      writeStore('gt_grades_v1', grades);
+      writeStore('gt_grade_colors_v1', gradeColors);
+      writeStore('gt_makers_v1', makers);
+      writeStore('gt_locations_v1', locations);
+      try {
+        window.localStorage.setItem('gt_updated_at_v1', String(lastLocalUpdatedAt));
+      } catch (e) {}
+      if (isCloudConfigured()) {
+        syncToCloud(false);
+      }
+    }
+
+    function getKitDoneImgs(k) {
+      if (Array.isArray(k.doneImgs)) return k.doneImgs;
+      if (k.doneImg) return [k.doneImg];
+      return [];
+    }
+
+    function calcDurationDays(startStr, endStr) {
+      if (!startStr || !endStr) return null;
+      const s = new Date(startStr);
+      const e = new Date(endStr);
+      if (isNaN(s.getTime()) || isNaN(e.getTime())) return null;
+      const diff = Math.round((e - s) / (1000 * 60 * 60 * 24));
+      return diff >= 0 ? diff + 1 : null;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.remove('show'), 2600);
+    }
+
+    function openConfirm(title, msg, onYes) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMsg').textContent = msg;
+      const yesBtn = document.getElementById('confirmYesBtn');
+      yesBtn.onclick = () => {
+        closeModal('confirmModal');
+        onYes();
+      };
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+      if (id === 'locationModal') editingLocationIdx = null;
+      if (id === 'makerModal') editingMakerIdx = null;
+      if (id === 'gradeModal') editingGradeIdx = null;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function togglePhonePreview(enable) {
+      document.body.classList.toggle('phone-preview-mode', Boolean(enable));
+    }
+
+    function openQuickAddFromMobile() {
+      if (currentView === 'decals') openDecalModal();
+      else openKitModal();
+    }
+
+    function handleKitStatusChange(val) {
+      if (val === '완성') {
+        const endInput = document.getElementById('kitEndDate');
+        if (endInput && !endInput.value) {
+          endInput.value = new Date().toISOString().split('T')[0];
+        }
+      }
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.getElementById('viewHangar').classList.toggle('hidden', view !== 'hangar');
+      document.getElementById('viewDecals').classList.toggle('hidden', view !== 'decals');
+      document.getElementById('viewYearly').classList.toggle('hidden', view !== 'yearly');
+
+      document.getElementById('tabHangar')?.classList.toggle('active', view === 'hangar');
+      document.getElementById('tabDecals')?.classList.toggle('active', view === 'decals');
+      document.getElementById('tabYearly')?.classList.toggle('active', view === 'yearly');
+
+      document.getElementById('mNavHangar')?.classList.toggle('active', view === 'hangar');
+      document.getElementById('mNavDecals')?.classList.toggle('active', view === 'decals');
+      document.getElementById('mNavYearly')?.classList.toggle('active', view === 'yearly');
+
+      if (view === 'hangar') renderHangar();
+      else if (view === 'decals') renderDecals();
+      else if (view === 'yearly') renderYearly();
+    }
+
+    function setStatusFilter(st) {
+      selectedStatus = st;
+      ['ALL', '완성', '작업중', '미개봉', '예약중'].forEach(s => {
+        const el = document.getElementById('cardStatus' + s);
+        if (el) el.classList.toggle('active-filter', s === st);
+      });
+      renderHangar();
+    }
+
+    function setGradeFilter(g) {
+      selectedGrade = g;
+      renderHangar();
+    }
+
+    function renderHangar() {
+      document.getElementById('navKitCount').textContent = kits.length;
+      document.getElementById('navDecalCount').textContent = decals.length;
+      const mKit = document.getElementById('mNavKitCount');
+      const mDecal = document.getElementById('mNavDecalCount');
+      if (mKit) mKit.textContent = kits.length;
+      if (mDecal) mDecal.textContent = decals.length;
+
+      const total = kits.length;
+      const done = kits.filter(k => k.status === '완성').length;
+      const wip = kits.filter(k => k.status === '작업중').length;
+      const box = kits.filter(k => k.status === '미개봉').length;
+      const pre = kits.filter(k => k.status === '예약중').length;
+      const totalPrice = kits.reduce((acc, k) => acc + (Number(k.price) || 0), 0);
+      const rate = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('statTotal').textContent = total + '개';
+      document.getElementById('statTotalPrice').textContent = totalPrice.toLocaleString();
+      document.getElementById('statDone').textContent = done + '개';
+      document.getElementById('statDoneRate').textContent = rate + '%';
+      document.getElementById('statWip').textContent = wip + '개';
+      document.getElementById('statBox').textContent = box + '개';
+      const statPreEl = document.getElementById('statPre');
+      if (statPreEl) statPreEl.textContent = pre + '개';
+
+      document.getElementById('legDone').textContent = done + '개';
+      document.getElementById('legWip').textContent = wip + '개';
+      document.getElementById('legBox').textContent = box + '개';
+      const legPreEl = document.getElementById('legPre');
+      if (legPreEl) legPreEl.textContent = pre + '개';
+
+      document.getElementById('barDone').style.width = (total ? (done / total) * 100 : 0) + '%';
+      document.getElementById('barWip').style.width = (total ? (wip / total) * 100 : 0) + '%';
+      document.getElementById('barBox').style.width = (total ? (box / total) * 100 : 0) + '%';
+      const barPreEl = document.getElementById('barPre');
+      if (barPreEl) barPreEl.style.width = (total ? (pre / total) * 100 : 0) + '%';
+
+      const gpGrid = document.getElementById('gradeProgressGrid');
+      const activeGradeList = getAllGrades();
+      gpGrid.innerHTML = activeGradeList.map(g => {
+        const list = kits.filter(k => k.grade === g);
+        const gDone = list.filter(k => k.status === '완성').length;
+        const pct = list.length ? Math.round((gDone / list.length) * 100) : 0;
+        return `
+          <div class="grade-mini-card" onclick="setGradeFilter('${g}')">
+            <div class="grade-mini-top">
+              <span>${g}</span>
+              <span style="color:var(--muted)">${gDone}/${list.length} (${pct}%)</span>
+            </div>
+            <div class="mini-track"><div class="mini-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      const pillRow = document.getElementById('gradePills');
+      pillRow.innerHTML = ['ALL', ...activeGradeList].map(g => {
+        const cnt = g === 'ALL' ? kits.length : kits.filter(k => k.grade === g).length;
+        return `<button class="pill ${selectedGrade === g ? 'active' : ''}" onclick="setGradeFilter('${g}')">${g === 'ALL' ? '전체' : g} (${cnt})</button>`;
+      }).join('');
+
+      const q = document.getElementById('kitSearch').value.trim().toLowerCase();
+      const sortBy = document.getElementById('kitSort').value;
+
+      let filtered = kits.filter(k => {
+        if (selectedGrade !== 'ALL' && k.grade !== selectedGrade) return false;
+        if (selectedStatus !== 'ALL' && k.status !== selectedStatus) return false;
+        if (q) {
+          const linkedNames = (k.linkedDecalIds || [])
+            .map(did => decals.find(d => d.id === did))
+            .filter(Boolean)
+            .map(d => `${d.maker} ${d.name}`);
+          const hay = [
+            k.name,
+            k.modelNo,
+            k.series,
+            k.maker,
+            ...(k.paints || []),
+            ...(k.topcoats || []),
+            ...(k.optionParts || []),
+            ...(k.decals || []),
+            ...linkedNames
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sortBy === 'buyDate') {
+        filtered.sort((a, b) => {
+          if (!a.buyDate && !b.buyDate) return 0;
+          if (!a.buyDate) return 1;
+          if (!b.buyDate) return -1;
+          return b.buyDate.localeCompare(a.buyDate);
+        });
+      } else if (sortBy === 'buyDateAsc') {
+        filtered.sort((a, b) => {
+          if (!a.buyDate && !b.buyDate) return 0;
+          if (!a.buyDate) return 1;
+          if (!b.buyDate) return -1;
+          return a.buyDate.localeCompare(b.buyDate);
+        });
+      } else if (sortBy === 'doneDate') filtered.sort((a, b) => (b.endDate || '').localeCompare(a.endDate || ''));
+      else if (sortBy === 'priceDesc') filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+      else if (sortBy === 'nameAsc') filtered.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+
+      const grid = document.getElementById('kitGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:48px 20px; color:var(--muted); background:var(--panel); border-radius:14px; border:1px solid var(--border);">조건에 해당하는 건프라 킷이 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(k => {
+        const dImgs = getKitDoneImgs(k);
+        let thumb = '';
+        let photoLabel = '';
+        if (k.status === '완성') {
+          if (dImgs.length > 0) {
+            thumb = dImgs[0];
+            photoLabel = `완성사진 ${dImgs.length}장`;
+          } else {
+            thumb = generateAutoCompletedCover(k);
+            photoLabel = '완성사진 미등록';
+          }
+        } else {
+          thumb = k.boxImg || generateAutoBoxArt(k);
+          photoLabel = k.boxImg ? '박스아트' : 'AUTO COVER';
+        }
+
+        const statusCls = k.status === '완성' ? 's-done' : (k.status === '작업중' ? 's-wip' : (k.status === '예약중' ? 's-pre' : 's-box'));
+        const paintTags = (k.paints || []).slice(0, 2).map(p => `<span class="tag tag-paint">도료: ${escapeHtml(p)}</span>`).join('');
+        const topcoatTags = (k.topcoats || []).slice(0, 2).map(t => `<span class="tag tag-topcoat">마감: ${escapeHtml(t)}</span>`).join('');
+        const linkedNames = (k.linkedDecalIds || [])
+          .map(did => decals.find(d => d.id === did))
+          .filter(Boolean)
+          .map(d => d.name);
+        const allDecalLabels = [...linkedNames, ...(k.decals || [])];
+        const decalTags = allDecalLabels.slice(0, 2).map(d => `<span class="tag tag-decal">데칼: ${escapeHtml(d)}</span>`).join('');
+        const optionTags = (k.optionParts || []).slice(0, 2).map(o => `<span class="tag tag-option">옵션: ${escapeHtml(o)}</span>`).join('');
+
+        const days = calcDurationDays(k.startDate, k.endDate);
+        const scheduleText = k.status === '예약중'
+          ? `배송/입고 예정: ${k.expectedDate ? escapeHtml(k.expectedDate) : '일정 미정'}`
+          : ((k.startDate || k.endDate)
+            ? `조립: ${k.startDate || '?'} ~ ${k.endDate || '진행중'}${days ? ` (${days}일)` : ''}`
+            : '조립일정 미입력');
+
+        return `
+          <div class="kit-card">
+            <div class="kit-thumb" onclick="openDetailModal('${k.id}')">
+              <img src="${thumb}" alt="${escapeHtml(k.name)}" />
+              <span class="badge-grade ${getGradeBadgeClass(k.grade)}" style="${getGradeBadgeStyle(k.grade)}">${escapeHtml(k.grade)}</span>
+              <span class="badge-status ${statusCls}">${escapeHtml(k.status)}</span>
+              <span class="photo-pill">${photoLabel}</span>
+            </div>
+            <div class="kit-body">
+              <div class="kit-series">${escapeHtml(k.series || '작품 미지정')}${k.modelNo ? ' · ' + escapeHtml(k.modelNo) : ''}</div>
+              <div class="kit-name" onclick="openDetailModal('${k.id}')">${escapeHtml(k.name)}</div>
+              <div class="kit-meta">
+                <span>구입: ${k.buyDate || '-'}</span>
+                <span>${k.price ? Number(k.price).toLocaleString() + '원' : '-'}</span>
+              </div>
+              <div class="kit-dates">
+                <span>🗓️ ${scheduleText}</span>
+              </div>
+              <div class="tag-list">${optionTags}${paintTags}${topcoatTags}${decalTags}</div>
+            </div>
+            <div class="kit-footer">
+              <span style="font-size:11.5px; color:var(--muted)">${escapeHtml(k.maker || '반다이')}</span>
+              <div style="display:flex; gap:6px;">
+                <button class="mini-btn" onclick="openDetailModal('${k.id}')">상세</button>
+                <button class="mini-btn" onclick="openKitModal('${k.id}')">수정</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDecals() {
+      document.getElementById('navDecalCount').textContent = decals.length;
+      const mDecal = document.getElementById('mNavDecalCount');
+      if (mDecal) mDecal.textContent = decals.length;
+
+      document.getElementById('decalTotalTypes').textContent = decals.length;
+      document.getElementById('decalTotalSheets').textContent = decals.reduce((s, d) => s + (Number(d.qty) || 1), 0);
+
+      const makerGrid = document.getElementById('makerSummaryGrid');
+      const allMakers = ['ALL', ...makers];
+      makerGrid.innerHTML = allMakers.map(m => {
+        const list = m === 'ALL' ? decals : decals.filter(d => d.maker === m);
+        const sheets = list.reduce((s, d) => s + (Number(d.qty) || 1), 0);
+        const safeMaker = escapeInlineAttr(m);
+        return `
+          <div class="maker-card ${selectedMaker === m ? 'active' : ''}" onclick="selectedMaker='${safeMaker}'; renderDecals();">
+            <div class="maker-name">${m === 'ALL' ? '전체 제조사' : escapeHtml(m)}</div>
+            <div class="maker-count">${list.length}종 <span style="font-size:12px; color:var(--muted); font-weight:500;">(${sheets}장)</span></div>
+          </div>
+        `;
+      }).join('');
+
+      const locPills = document.getElementById('locationPills');
+      const allLocs = ['ALL', ...locations];
+      locPills.innerHTML = allLocs.map(loc => {
+        const cnt = loc === 'ALL' ? decals.length : decals.filter(d => d.location === loc).length;
+        const safeLoc = escapeInlineAttr(loc);
+        return `<button class="pill ${selectedLocation === loc ? 'active' : ''}" onclick="selectedLocation='${safeLoc}'; renderDecals();">${loc === 'ALL' ? '전체 보관위치' : escapeHtml(loc)} (${cnt})</button>`;
+      }).join('');
+
+      const q = document.getElementById('decalSearch').value.trim().toLowerCase();
+      const statusF = document.getElementById('decalStatusFilter')?.value || 'ALL';
+
+      const filtered = decals.filter(d => {
+        if (selectedMaker !== 'ALL' && d.maker !== selectedMaker) return false;
+        if (selectedLocation !== 'ALL' && d.location !== selectedLocation) return false;
+        if (statusF !== 'ALL' && d.used !== statusF) return false;
+        if (q) {
+          const linked = kits.find(k => k.id === d.linkedKitId);
+          const hay = [d.name, d.maker, d.location, d.memo, linked ? linked.name : ''].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById('decalGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:45px 20px; color:var(--muted); background:var(--panel); border-radius:14px; border:1px solid var(--border);">조건에 해당하는 데칼이 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(d => {
+        const linkedKit = d.linkedKitId ? kits.find(k => k.id === d.linkedKitId) : null;
+        const usedCls = d.used === '사용완료' ? 'status-pill-used' : (d.used === '일부사용' ? 'status-pill-partial' : 'status-pill-unused');
+        return `
+          <div class="decal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="loc-badge">${escapeHtml(d.location)}</span>
+              <span class="${usedCls}">${escapeHtml(d.used)}</span>
+            </div>
+            <div style="font-size:15.5px; font-weight:800; color:#fff;">${escapeHtml(d.name)}</div>
+            <div style="font-size:12px; color:var(--muted);">제조사: <strong style="color:#e2e8f0">${escapeHtml(d.maker)}</strong> · 보유 ${d.qty}장</div>
+            ${linkedKit ? `<div><button type="button" class="tag tag-paint" style="cursor:pointer;" onclick="switchView('hangar'); openDetailModal('${linkedKit.id}');">배정 킷 (${escapeHtml(linkedKit.status)}): [${escapeHtml(linkedKit.grade)}] ${escapeHtml(linkedKit.name)} →</button></div>` : ''}
+            ${d.memo ? `<div style="font-size:12px; color:#cbd5e1; background:#0b1120; padding:7px 10px; border-radius:8px; border:1px solid var(--border);">${escapeHtml(d.memo)}</div>` : ''}
+            <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:auto; padding-top:10px; border-top:1px solid var(--border);">
+              <button class="mini-btn" onclick="openDecalModal('${d.id}')">수정</button>
+              <button class="mini-btn" style="color:#fca5a5;" onclick="deleteDecal('${d.id}')">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setYearFilter(y) {
+      selectedYear = y;
+      renderYearly();
+    }
+
+    function setYearGradeFilter(g) {
+      selectedYearGrade = (selectedYearGrade === g && g !== 'ALL') ? 'ALL' : g;
+      renderYearly();
+    }
+
+    function setYearSeriesFilter(s) {
+      selectedYearSeries = s || 'ALL';
+      renderYearly();
+    }
+
+    function resetYearlyFilters() {
+      selectedYear = 'ALL';
+      selectedYearGrade = 'ALL';
+      selectedYearSeries = 'ALL';
+      renderYearly();
+    }
+
+    function getKitSeriesLabel(k) {
+      const s = (k.series || '').trim();
+      return s || '작품 미지정';
+    }
+
+    function renderYearly() {
+      const yearSet = new Set();
+      kits.forEach(k => {
+        if (k.buyDate && k.buyDate.length >= 4) yearSet.add(k.buyDate.slice(0, 4));
+        if (k.status === '완성' && k.endDate && k.endDate.length >= 4) yearSet.add(k.endDate.slice(0, 4));
+      });
+      const years = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
+      const navYearEl = document.getElementById('navYearCount');
+      if (navYearEl) navYearEl.textContent = years.length;
+
+      if (selectedYear !== 'ALL' && !years.includes(selectedYear)) {
+        selectedYear = 'ALL';
+      }
+
+      // 1) 연도별 추이 막대 차트 (현재 등급/작품 필터 반영)
+      const chartTargetKits = kits.filter(k => {
+        if (selectedYearGrade !== 'ALL' && k.grade !== selectedYearGrade) return false;
+        if (selectedYearSeries !== 'ALL' && getKitSeriesLabel(k) !== selectedYearSeries) return false;
+        return true;
+      });
+
+      const ascYears = [...years].reverse();
+      const maxVal = Math.max(1, ...ascYears.map(y => Math.max(
+        chartTargetKits.filter(k => (k.buyDate || '').startsWith(y)).length,
+        chartTargetKits.filter(k => k.status === '완성' && (k.endDate || '').startsWith(y)).length
+      )));
+
+      const chartWrap = document.getElementById('yearChartWrap');
+      if (!ascYears.length) {
+        chartWrap.innerHTML = `<div style="margin:auto; color:var(--muted); font-size:13px;">구입일 또는 조립완료일이 입력된 킷이 없습니다.</div>`;
+      } else {
+        chartWrap.innerHTML = ascYears.map(y => {
+          const bCnt = chartTargetKits.filter(k => (k.buyDate || '').startsWith(y)).length;
+          const dCnt = chartTargetKits.filter(k => k.status === '완성' && (k.endDate || '').startsWith(y)).length;
+          const bH = Math.max(4, Math.round((bCnt / maxVal) * 95));
+          const dH = Math.max(4, Math.round((dCnt / maxVal) * 95));
+          return `
+            <div class="year-bar-group" onclick="setYearFilter('${y}')">
+              <div class="year-bars">
+                <div class="y-bar" style="height:${bH}px; background:var(--sky);"><span class="y-bar-val">${bCnt}</span></div>
+                <div class="y-bar" style="height:${dH}px; background:var(--green);"><span class="y-bar-val">${dCnt}</span></div>
+              </div>
+              <div style="font-size:12px; font-weight:800; color:${selectedYear === y ? 'var(--sky)' : '#cbd5e1'};">${y}년</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2) 연도 알약 필터
+      const yearPills = document.getElementById('yearPills');
+      yearPills.innerHTML = [`<button class="pill ${selectedYear === 'ALL' ? 'active' : ''}" onclick="setYearFilter('ALL')">전체 연도</button>`]
+        .concat(years.map(y => `<button class="pill ${selectedYear === y ? 'active' : ''}" onclick="setYearFilter('${y}')">${y}년</button>`))
+        .join('');
+
+      // 연도만 적용한 기준 데이터 (등급/작품별 요약 집계용)
+      const yearBoughtAll = selectedYear === 'ALL'
+        ? kits.filter(k => k.buyDate)
+        : kits.filter(k => (k.buyDate || '').startsWith(selectedYear));
+
+      const yearDoneAll = selectedYear === 'ALL'
+        ? kits.filter(k => k.status === '완성')
+        : kits.filter(k => k.status === '완성' && (k.endDate || '').startsWith(selectedYear));
+
+      // 3) 등급 알약 필터
+      const yearGradePills = document.getElementById('yearGradePills');
+      if (yearGradePills) {
+        const allGradeFilters = ['ALL', ...getAllGrades()];
+        yearGradePills.innerHTML = allGradeFilters.map(g => {
+          const cnt = g === 'ALL'
+            ? new Set([...yearBoughtAll.map(k => k.id), ...yearDoneAll.map(k => k.id)]).size
+            : new Set([...yearBoughtAll.filter(k => k.grade === g).map(k => k.id), ...yearDoneAll.filter(k => k.grade === g).map(k => k.id)]).size;
+          return `<button class="pill ${selectedYearGrade === g ? 'active' : ''}" onclick="setYearGradeFilter('${g}')">${g === 'ALL' ? '전체 등급' : g} (${cnt})</button>`;
+        }).join('');
+      }
+
+      // 4) 작품/시리즈 드롭다운 옵션 갱신
+      const seriesMap = new Map();
+      [...yearBoughtAll, ...yearDoneAll].forEach(k => {
+        const sLabel = getKitSeriesLabel(k);
+        if (!seriesMap.has(sLabel)) seriesMap.set(sLabel, new Set());
+        seriesMap.get(sLabel).add(k.id);
+      });
+      const seriesList = Array.from(seriesMap.entries())
+        .map(([name, idSet]) => ({ name, count: idSet.size }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ko'));
+
+      if (selectedYearSeries !== 'ALL' && !seriesMap.has(selectedYearSeries)) {
+        selectedYearSeries = 'ALL';
+      }
+
+      const seriesSel = document.getElementById('yearSeriesSelect');
+      if (seriesSel) {
+        seriesSel.innerHTML = `<option value="ALL">전체 작품 / 시리즈 (${seriesList.length}개 작품)</option>` +
+          seriesList.map(item => `<option value="${escapeHtml(item.name)}">${escapeHtml(item.name)} (${item.count}개)</option>`).join('');
+        seriesSel.value = selectedYearSeries;
+      }
+
+      // 5) 등급별 결산 카드 렌더링
+      const gradeBreakdownEl = document.getElementById('yearGradeBreakdown');
+      if (gradeBreakdownEl) {
+        const activeGrades = getAllGrades().map(g => {
+          const bList = yearBoughtAll.filter(k => k.grade === g && (selectedYearSeries === 'ALL' || getKitSeriesLabel(k) === selectedYearSeries));
+          const dList = yearDoneAll.filter(k => k.grade === g && (selectedYearSeries === 'ALL' || getKitSeriesLabel(k) === selectedYearSeries));
+          const bPrice = bList.reduce((s, k) => s + (Number(k.price) || 0), 0);
+          return { grade: g, bCnt: bList.length, dCnt: dList.length, bPrice };
+        }).filter(x => x.bCnt > 0 || x.dCnt > 0);
+
+        if (!activeGrades.length) {
+          gradeBreakdownEl.innerHTML = `<div class="no-img" style="padding:16px;">해당 조건의 등급별 기록이 없습니다.</div>`;
+        } else {
+          const maxG = Math.max(1, ...activeGrades.map(x => Math.max(x.bCnt, x.dCnt)));
+          gradeBreakdownEl.innerHTML = activeGrades.map(x => {
+            const bPct = Math.round((x.bCnt / maxG) * 100);
+            const dPct = Math.round((x.dCnt / maxG) * 100);
+            return `
+              <div class="yb-row ${selectedYearGrade === x.grade ? 'active' : ''}" onclick="setYearGradeFilter('${x.grade}')">
+                <div class="yb-row-top">
+                  <div>
+                    <span class="grade-chip-inline ${getGradeBadgeClass(x.grade)}" style="${getGradeBadgeStyle(x.grade)}">${escapeHtml(x.grade)}</span>
+                    ${x.bPrice ? `<span style="font-size:11px; color:var(--muted);">(${x.bPrice.toLocaleString()}원)</span>` : ''}
+                  </div>
+                  <div style="font-size:12px; font-weight:800;">
+                    <span style="color:var(--sky);">구입 ${x.bCnt}</span> · <span style="color:var(--green);">완성 ${x.dCnt}</span>
+                  </div>
+                </div>
+                <div class="yb-bar-bg">
+                  <div style="width:${bPct}%; background:var(--sky); height:100%;"></div>
+                  <div style="width:${dPct}%; background:var(--green); height:100%;"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 6) 작품 / 시리즈별 결산 카드 렌더링
+      const seriesBreakdownEl = document.getElementById('yearSeriesBreakdown');
+      if (seriesBreakdownEl) {
+        const filteredSeriesMap = new Map();
+        const addSeriesStat = (k, type) => {
+          if (selectedYearGrade !== 'ALL' && k.grade !== selectedYearGrade) return;
+          const sName = getKitSeriesLabel(k);
+          if (!filteredSeriesMap.has(sName)) {
+            filteredSeriesMap.set(sName, { name: sName, bCnt: 0, dCnt: 0, bPrice: 0 });
+          }
+          const rec = filteredSeriesMap.get(sName);
+          if (type === 'buy') {
+            rec.bCnt += 1;
+            rec.bPrice += (Number(k.price) || 0);
+          } else {
+            rec.dCnt += 1;
+          }
+        };
+        yearBoughtAll.forEach(k => addSeriesStat(k, 'buy'));
+        yearDoneAll.forEach(k => addSeriesStat(k, 'done'));
+
+        const activeSeries = Array.from(filteredSeriesMap.values())
+          .sort((a, b) => (b.bCnt + b.dCnt) - (a.bCnt + a.dCnt) || a.name.localeCompare(b.name, 'ko'));
+
+        if (!activeSeries.length) {
+          seriesBreakdownEl.innerHTML = `<div class="no-img" style="padding:16px;">해당 조건의 작품/시리즈 기록이 없습니다.</div>`;
+        } else {
+          const maxS = Math.max(1, ...activeSeries.map(x => Math.max(x.bCnt, x.dCnt)));
+          seriesBreakdownEl.innerHTML = activeSeries.map(x => {
+            const bPct = Math.round((x.bCnt / maxS) * 100);
+            const dPct = Math.round((x.dCnt / maxS) * 100);
+            const safeS = escapeInlineAttr(x.name);
+            const nextVal = selectedYearSeries === x.name ? 'ALL' : safeS;
+            return `
+              <div class="yb-row ${selectedYearSeries === x.name ? 'active' : ''}" onclick="setYearSeriesFilter('${nextVal}')">
+                <div class="yb-row-top">
+                  <div style="font-weight:800; color:#f1f5f9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    ${escapeHtml(x.name)}
+                    ${x.bPrice ? `<span style="font-size:11px; font-weight:500; color:var(--muted);"> (${x.bPrice.toLocaleString()}원)</span>` : ''}
+                  </div>
+                  <div style="font-size:12px; font-weight:800; flex-shrink:0;">
+                    <span style="color:var(--sky);">구입 ${x.bCnt}</span> · <span style="color:var(--green);">완성 ${x.dCnt}</span>
+                  </div>
+                </div>
+                <div class="yb-bar-bg">
+                  <div style="width:${bPct}%; background:var(--sky); height:100%;"></div>
+                  <div style="width:${dPct}%; background:var(--green); height:100%;"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 7) 최종 필터가 적용된 구입/완성 킷 목록
+      const matchGradeAndSeries = (k) => {
+        if (selectedYearGrade !== 'ALL' && k.grade !== selectedYearGrade) return false;
+        if (selectedYearSeries !== 'ALL' && getKitSeriesLabel(k) !== selectedYearSeries) return false;
+        return true;
+      };
+
+      const boughtKits = yearBoughtAll.filter(matchGradeAndSeries);
+      const doneKits = yearDoneAll.filter(matchGradeAndSeries);
+
+      const spent = boughtKits.reduce((s, k) => s + (Number(k.price) || 0), 0);
+      const filterTags = [
+        selectedYear === 'ALL' ? '누적 전체' : `${selectedYear}년`,
+        selectedYearGrade !== 'ALL' ? selectedYearGrade : '',
+        selectedYearSeries !== 'ALL' ? selectedYearSeries : ''
+      ].filter(Boolean);
+      const labelPrefix = filterTags.join(' · ');
+
+      document.getElementById('yearSummaryStats').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">${escapeHtml(labelPrefix)} 구입 킷</div>
+          <div class="stat-value" style="color:var(--sky)">${boughtKits.length}개</div>
+          <div class="stat-sub">구매 지출액: ${spent.toLocaleString()}원</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">${escapeHtml(labelPrefix)} 완성 킷</div>
+          <div class="stat-value" style="color:var(--green)">${doneKits.length}개</div>
+          <div class="stat-sub">구입 대비 완성비 ${boughtKits.length ? Math.round((doneKits.length / boughtKits.length) * 100) : 0}%</div>
+        </div>
+      `;
+
+      document.getElementById('yearBoughtTitle').textContent = `${labelPrefix} 구입한 킷`;
+      document.getElementById('yearBoughtCount').textContent = `${boughtKits.length}개`;
+      document.getElementById('yearBoughtList').innerHTML = boughtKits.length
+        ? boughtKits.sort((a, b) => (b.buyDate || '').localeCompare(a.buyDate || '')).map(k => `
+            <div class="yearly-item" onclick="openDetailModal('${k.id}')">
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:13.5px; font-weight:800; color:#fff; display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+                  <span class="grade-chip-inline ${getGradeBadgeClass(k.grade)}" style="${getGradeBadgeStyle(k.grade)}">${escapeHtml(k.grade)}</span>
+                  <span>${escapeHtml(k.name)}</span>
+                </div>
+                <div style="font-size:11.5px; color:var(--sky); margin-top:2px;">🎬 ${escapeHtml(getKitSeriesLabel(k))}${k.modelNo ? ' · ' + escapeHtml(k.modelNo) : ''}</div>
+                <div style="font-size:11.5px; color:var(--muted); margin-top:1px;">구입일: ${escapeHtml(k.buyDate || '-')} · 상태: ${escapeHtml(k.status)}</div>
+              </div>
+              <div style="font-size:12.5px; font-weight:800; color:var(--sky); white-space:nowrap;">${k.price ? Number(k.price).toLocaleString() + '원' : '-'}</div>
+            </div>
+          `).join('')
+        : `<div class="no-img">해당 조건에 구입한 킷 기록이 없습니다.</div>`;
+
+      document.getElementById('yearDoneTitle').textContent = `${labelPrefix} 완성한 킷`;
+      document.getElementById('yearDoneCount').textContent = `${doneKits.length}개`;
+      document.getElementById('yearDoneList').innerHTML = doneKits.length
+        ? doneKits.sort((a, b) => (b.endDate || '').localeCompare(a.endDate || '')).map(k => {
+            const days = calcDurationDays(k.startDate, k.endDate);
+            return `
+              <div class="yearly-item" onclick="openDetailModal('${k.id}')">
+                <div style="min-width:0; flex:1;">
+                  <div style="font-size:13.5px; font-weight:800; color:#fff; display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+                    <span class="grade-chip-inline ${getGradeBadgeClass(k.grade)}" style="${getGradeBadgeStyle(k.grade)}">${escapeHtml(k.grade)}</span>
+                    <span>${escapeHtml(k.name)}</span>
+                  </div>
+                  <div style="font-size:11.5px; color:var(--sky); margin-top:2px;">🎬 ${escapeHtml(getKitSeriesLabel(k))}${k.modelNo ? ' · ' + escapeHtml(k.modelNo) : ''}</div>
+                  <div style="font-size:11.5px; color:var(--muted); margin-top:1px;">완료일: ${escapeHtml(k.endDate || '미기재')}${days ? ` (소요 ${days}일)` : ''}</div>
+                </div>
+                <span class="badge-status s-done" style="position:static; flex-shrink:0;">완성</span>
+              </div>
+            `;
+          }).join('')
+        : `<div class="no-img">해당 조건에 완성한 킷 기록이 없습니다.</div>`;
+    }
+
+    function refreshKitDecalDropdown() {
+      const sel = document.getElementById('kitInventoryDecalSelect');
+      if (!sel) return;
+      sel.innerHTML = `<option value="">-- 보유 데칼 선택 (${decals.length}종) --</option>` +
+        decals.map(d => `<option value="${d.id}">[${escapeHtml(d.maker)}] ${escapeHtml(d.name)} (${escapeHtml(d.used)})</option>`).join('');
+    }
+
+    function renderKitLinkedDecalChips() {
+      const wrap = document.getElementById('kitLinkedDecalsWrap');
+      if (!wrap) return;
+      wrap.innerHTML = tempLinkedDecalIds.map(did => {
+        const d = decals.find(x => x.id === did);
+        if (!d) return '';
+        return `
+          <span class="linked-decal-chip">
+            <span>[${escapeHtml(d.maker)}] ${escapeHtml(d.name)}</span>
+            <button type="button" onclick="removeLinkedDecalFromKit('${did}')" title="연동 해제">✕</button>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function addLinkedDecalToKit() {
+      const sel = document.getElementById('kitInventoryDecalSelect');
+      const did = sel.value;
+      if (!did) {
+        showToast('연동할 데칼을 먼저 선택해 주세요.');
+        return;
+      }
+      if (!tempLinkedDecalIds.includes(did)) {
+        tempLinkedDecalIds.push(did);
+        renderKitLinkedDecalChips();
+      }
+      sel.value = '';
+    }
+
+    function removeLinkedDecalFromKit(did) {
+      tempLinkedDecalIds = tempLinkedDecalIds.filter(id => id !== did);
+      renderKitLinkedDecalChips();
+    }
+
+    function renderBoxPreview() {
+      const pb = document.getElementById('previewBox');
+      if (tempBoxImg) {
+        pb.src = tempBoxImg;
+        pb.classList.remove('hidden');
+      } else {
+        pb.src = '';
+        pb.classList.add('hidden');
+      }
+    }
+
+    function syncBoxUrl(val) {
+      const trimmed = val.trim();
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:image/')) {
+        tempBoxImg = trimmed;
+        renderBoxPreview();
+      }
+    }
+
+    function applyBoxUrl() {
+      const val = document.getElementById('kitBoxUrlInput').value.trim();
+      if (!val) {
+        showToast('웹 이미지 주소를 입력해 주세요.');
+        return;
+      }
+      tempBoxImg = val;
+      renderBoxPreview();
+      showToast('박스아트 웹 이미지 주소가 적용되었습니다.');
+    }
+
+    function clearBoxImg() {
+      tempBoxImg = '';
+      document.getElementById('kitBoxUrlInput').value = '';
+      document.getElementById('kitBoxFileInput').value = '';
+      renderBoxPreview();
+      showToast('박스아트 이미지가 초기화되었습니다.');
+    }
+
+    function handleImgPreviewError(imgEl) {
+      imgEl.classList.add('hidden');
+      showToast('이미지를 불러올 수 없는 URL입니다.');
+    }
+
+    function renderDoneThumbList() {
+      const wrap = document.getElementById('previewDoneList');
+      if (!tempDoneImgs.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = tempDoneImgs.map((src, idx) => `
+        <div class="done-thumb-item">
+          <img src="${src}" alt="완성사진 ${idx + 1}" />
+          <button type="button" class="done-thumb-del" onclick="removeDoneImg(${idx})" title="삭제">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addDoneUrl() {
+      const input = document.getElementById('kitDoneUrlInput');
+      const val = input.value.trim();
+      if (!val) {
+        showToast('완성 사진 웹 이미지 주소를 입력해 주세요.');
+        return;
+      }
+      tempDoneImgs.push(val);
+      input.value = '';
+      renderDoneThumbList();
+      showToast('완성 사진 URL이 추가되었습니다.');
+    }
+
+    function removeDoneImg(idx) {
+      tempDoneImgs.splice(idx, 1);
+      renderDoneThumbList();
+    }
+
+    function refreshKitGradeOptions(preserveGrade = null) {
+      const sel = document.getElementById('kitGrade');
+      if (!sel) return;
+      const currentG = preserveGrade || sel.value;
+      const listG = currentG && !grades.includes(currentG) ? [...grades, currentG] : grades;
+      sel.innerHTML = listG.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+      if (currentG && listG.includes(currentG)) sel.value = currentG;
+      else if (listG.includes('MG')) sel.value = 'MG';
+    }
+
+    function openKitModal(id = null) {
+      document.getElementById('kitForm').reset();
+      refreshKitGradeOptions();
+      tempBoxImg = '';
+      tempDoneImgs = [];
+      tempLinkedDecalIds = [];
+      renderBoxPreview();
+      renderDoneThumbList();
+      renderQuickMakerChips();
+      refreshKitDecalDropdown();
+
+      if (id) {
+        const k = kits.find(x => x.id === id);
+        if (!k) return;
+        document.getElementById('kitModalTitle').textContent = '건프라 킷 수정';
+        document.getElementById('kitId').value = k.id;
+        refreshKitGradeOptions(k.grade);
+        document.getElementById('kitStatus').value = k.status;
+        document.getElementById('kitName').value = k.name;
+        document.getElementById('kitModelNo').value = k.modelNo || '';
+        document.getElementById('kitSeries').value = k.series || '';
+        document.getElementById('kitMaker').value = k.maker || '반다이';
+        document.getElementById('kitExpectedDate').value = k.expectedDate || '';
+        document.getElementById('kitBuyDate').value = k.buyDate || '';
+        document.getElementById('kitStartDate').value = k.startDate || '';
+        document.getElementById('kitEndDate').value = k.endDate || '';
+        document.getElementById('kitPrice').value = k.price || '';
+        document.getElementById('kitPaints').value = (k.paints || []).join(', ');
+        document.getElementById('kitTopcoats').value = (k.topcoats || []).join(', ');
+        document.getElementById('kitDecals').value = (k.decals || []).join(', ');
+        document.getElementById('kitOptionParts').value = (k.optionParts || []).join(', ');
+        document.getElementById('kitMemo').value = k.memo || '';
+        tempLinkedDecalIds = [...(k.linkedDecalIds || [])];
+        tempBoxImg = k.boxImg || '';
+        tempDoneImgs = [...getKitDoneImgs(k)];
+        if (tempBoxImg && !tempBoxImg.startsWith('data:')) {
+          document.getElementById('kitBoxUrlInput').value = tempBoxImg;
+        }
+        renderBoxPreview();
+        renderDoneThumbList();
+      } else {
+        document.getElementById('kitModalTitle').textContent = '새 건프라 킷 등록';
+        document.getElementById('kitId').value = '';
+        document.getElementById('kitStatus').value = '미개봉';
+        document.getElementById('kitExpectedDate').value = '';
+        document.getElementById('kitBuyDate').value = new Date().toISOString().split('T')[0];
+      }
+      renderKitLinkedDecalChips();
+      document.getElementById('kitModal').classList.add('open');
+    }
+
+    function renderQuickMakerChips() {
+      const wrap = document.getElementById('quickMakerInsert');
+      if (!wrap) return;
+      wrap.innerHTML = makers.map(m => {
+        const safeM = escapeInlineAttr(m);
+        return `<button type="button" class="pill" style="padding:3px 9px; font-size:11px;" onclick="appendDecalMakerTag('${safeM}')">+ ${escapeHtml(m)}</button>`;
+      }).join('');
+    }
+
+    function appendDecalMakerTag(makerName) {
+      const input = document.getElementById('kitDecals');
+      const cur = input.value.trim();
+      input.value = cur ? `${cur}, ${makerName} ` : `${makerName} `;
+      input.focus();
+    }
+
+    function handleImageUpload(e, type) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const maxW = 850;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const compressed = canvas.toDataURL('image/jpeg', 0.8);
+            if (type === 'box') {
+              tempBoxImg = compressed;
+              document.getElementById('kitBoxUrlInput').value = '';
+              renderBoxPreview();
+              showToast('박스아트 파일이 첨부되었습니다.');
+            } else {
+              tempDoneImgs.push(compressed);
+              renderDoneThumbList();
+              showToast('완성 사진이 추가되었습니다.');
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function saveKit(e) {
+      e.preventDefault();
+      const id = document.getElementById('kitId').value;
+      const kitId = id || 'k_' + Date.now();
+      const splitCsv = (val) => val.split(',').map(s => s.trim()).filter(Boolean);
+      const pendingBoxUrl = document.getElementById('kitBoxUrlInput').value.trim();
+      if (pendingBoxUrl && !tempBoxImg) {
+        tempBoxImg = pendingBoxUrl;
+      }
+
+      const prevKit = id ? kits.find(x => x.id === id) : null;
+      const prevLinkedIds = prevKit ? (prevKit.linkedDecalIds || []) : [];
+      const newStatus = document.getElementById('kitStatus').value;
+
+      const data = {
+        id: kitId,
+        grade: document.getElementById('kitGrade').value,
+        status: newStatus,
+        name: document.getElementById('kitName').value.trim(),
+        modelNo: document.getElementById('kitModelNo').value.trim(),
+        series: document.getElementById('kitSeries').value.trim(),
+        maker: document.getElementById('kitMaker').value.trim(),
+        expectedDate: document.getElementById('kitExpectedDate').value.trim(),
+        buyDate: document.getElementById('kitBuyDate').value,
+        startDate: document.getElementById('kitStartDate').value,
+        endDate: document.getElementById('kitEndDate').value,
+        price: Number(document.getElementById('kitPrice').value) || 0,
+        paints: splitCsv(document.getElementById('kitPaints').value),
+        topcoats: splitCsv(document.getElementById('kitTopcoats').value),
+        linkedDecalIds: [...tempLinkedDecalIds],
+        optionParts: splitCsv(document.getElementById('kitOptionParts').value),
+        decals: splitCsv(document.getElementById('kitDecals').value),
+        memo: document.getElementById('kitMemo').value.trim(),
+        boxImg: tempBoxImg,
+        doneImgs: [...tempDoneImgs]
+      };
+
+      // 조건부 데칼 연동: 킷이 '완성' 상태일 때만 사용완료 처리, 미완성일 때는 배정만 표시하고 미사용 유지
+      decals = decals.map(d => {
+        if (tempLinkedDecalIds.includes(d.id)) {
+          return {
+            ...d,
+            linkedKitId: kitId,
+            used: newStatus === '완성' ? '사용완료' : (d.used === '사용완료' ? '미사용' : d.used)
+          };
+        } else if (prevLinkedIds.includes(d.id) && d.linkedKitId === kitId) {
+          return {
+            ...d,
+            linkedKitId: '',
+            used: d.used === '사용완료' ? '미사용' : d.used
+          };
+        }
+        return d;
+      });
+
+      if (id) {
+        kits = kits.map(k => k.id === id ? data : k);
+      } else {
+        kits.unshift(data);
+      }
+
+      persistAll();
+      closeModal('kitModal');
+      renderHangar();
+      if (currentView === 'yearly') renderYearly();
+      showToast(id ? '건프라 정보가 수정되었습니다.' : '새 건프라가 등록되었습니다.');
+    }
+
+    function openDetailModal(id) {
+      const k = kits.find(x => x.id === id);
+      if (!k) return;
+      currentDetailKit = k;
+      document.getElementById('detailTitle').textContent = `[${k.grade}] ${k.name}`;
+
+      const dImgs = getKitDoneImgs(k);
+      const tabsEl = document.getElementById('detailGalleryTabs');
+      const tabButtons = [];
+      if (dImgs.length > 0) {
+        dImgs.forEach((_, idx) => {
+          tabButtons.push(`<button class="pill" data-gtype="done-${idx}" onclick="selectGallerySlide('done', ${idx})">완성 사진 ${dImgs.length > 1 ? idx + 1 : ''}</button>`);
+        });
+      } else if (k.status === '완성') {
+        tabButtons.push(`<button class="pill" data-gtype="done-0" onclick="selectGallerySlide('done', 0)">완성 사진 (미등록)</button>`);
+      }
+      tabButtons.push(`<button class="pill" data-gtype="box" onclick="selectGallerySlide('box', 0)">박스아트</button>`);
+      tabsEl.innerHTML = tabButtons.join('');
+
+      if (k.status === '완성' || dImgs.length > 0) {
+        selectGallerySlide('done', 0);
+      } else {
+        selectGallerySlide('box', 0);
+      }
+
+      const days = calcDurationDays(k.startDate, k.endDate);
+      const linkedNames = (k.linkedDecalIds || [])
+        .map(did => decals.find(x => x.id === did))
+        .filter(Boolean)
+        .map(d => `[${d.maker}] ${d.name} (${d.used})`);
+      const allDecals = [...linkedNames, ...(k.decals || [])];
+
+      document.getElementById('detailInfo').innerHTML = `
+        <div><strong>진행 상태:</strong> ${escapeHtml(k.status)}${k.expectedDate ? ` (입고예정: ${escapeHtml(k.expectedDate)})` : ''} &nbsp;|&nbsp; <strong>형식번호:</strong> ${escapeHtml(k.modelNo || '-')}</div>
+        <div><strong>등장 작품:</strong> ${escapeHtml(k.series || '-')} &nbsp;|&nbsp; <strong>구매 가격:</strong> ${k.price ? Number(k.price).toLocaleString() + '원' : '-'}</div>
+        <div><strong>구입일:</strong> ${escapeHtml(k.buyDate || '-')} &nbsp;|&nbsp; <strong>조립 기간:</strong> ${escapeHtml(k.startDate || '-')} ~ ${escapeHtml(k.endDate || '-')}${days ? ` (총 ${days}일)` : ''}</div>
+        <div><strong>사용 도료/마커:</strong> ${(k.paints && k.paints.length) ? k.paints.map(escapeHtml).join(', ') : '-'}</div>
+        <div><strong>마감제:</strong> ${(k.topcoats && k.topcoats.length) ? k.topcoats.map(escapeHtml).join(', ') : '-'}</div>
+        <div><strong>귀속 옵션파츠:</strong> ${(k.optionParts && k.optionParts.length) ? k.optionParts.map(escapeHtml).join(', ') : '-'}</div>
+        <div><strong>적용 습식 데칼:</strong> ${allDecals.length ? allDecals.map(escapeHtml).join(', ') : '-'}</div>
+        <div style="background:#0b1120; padding:12px; border-radius:10px; border:1px solid var(--border); color:#cbd5e1; white-space:pre-line;">${escapeHtml(k.memo || '작성된 작업 메모가 없습니다.')}</div>
+      `;
+
+      document.getElementById('detailEditBtn').onclick = () => {
+        closeModal('detailModal');
+        openKitModal(k.id);
+      };
+      document.getElementById('detailDeleteBtn').onclick = () => {
+        openConfirm('건프라 삭제', `'${k.name}' 항목을 정말 삭제하시겠습니까?`, () => {
+          kits = kits.filter(x => x.id !== k.id);
+          persistAll();
+          closeModal('detailModal');
+          renderHangar();
+          if (currentView === 'yearly') renderYearly();
+          showToast('건프라가 삭제되었습니다.');
+        });
+      };
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function selectGallerySlide(type, idx) {
+      if (!currentDetailKit) return;
+      const targetKey = type === 'box' ? 'box' : `done-${idx}`;
+      document.querySelectorAll('#detailGalleryTabs .pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.gtype === targetKey);
+      });
+      const dImgs = getKitDoneImgs(currentDetailKit);
+      const imgEl = document.getElementById('detailImg');
+      const noEl = document.getElementById('detailNoImg');
+
+      if (type === 'done') {
+        if (dImgs[idx]) {
+          imgEl.src = dImgs[idx];
+          imgEl.classList.remove('hidden');
+          noEl.classList.add('hidden');
+        } else {
+          imgEl.src = generateAutoCompletedCover(currentDetailKit);
+          imgEl.classList.remove('hidden');
+          noEl.classList.remove('hidden');
+        }
+      } else {
+        imgEl.src = currentDetailKit.boxImg || generateAutoBoxArt(currentDetailKit);
+        imgEl.classList.remove('hidden');
+        noEl.classList.add('hidden');
+      }
+    }
+
+    // ==================== 데칼 CRUD, 데칼업체 관리 & 보관위치 관리 ====================
+    function refreshDecalSelectOptions(preserveMaker = null, preserveLoc = null) {
+      const makerSelect = document.getElementById('decalMaker');
+      const locSelect = document.getElementById('decalLocation');
+      if (makerSelect) {
+        const currentM = preserveMaker || makerSelect.value;
+        const listM = currentM && !makers.includes(currentM) ? [...makers, currentM] : makers;
+        makerSelect.innerHTML = listM.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+        if (currentM) makerSelect.value = currentM;
+      }
+      if (locSelect) {
+        const currentL = preserveLoc || locSelect.value;
+        const listL = currentL && !locations.includes(currentL) ? [...locations, currentL] : locations;
+        locSelect.innerHTML = listL.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+        if (currentL) locSelect.value = currentL;
+      }
+    }
+
+    function openDecalModal(id = null) {
+      document.getElementById('decalForm').reset();
+      refreshDecalSelectOptions();
+
+      const kitSel = document.getElementById('decalLinkedKit');
+      kitSel.innerHTML = `<option value="">-- 배정할 킷 없음 --</option>` +
+        kits.map(k => `<option value="${k.id}">[${escapeHtml(k.grade)}] ${escapeHtml(k.name)} (${escapeHtml(k.status)})</option>`).join('');
+
+      if (id) {
+        const d = decals.find(x => x.id === id);
+        if (!d) return;
+        document.getElementById('decalModalTitle').textContent = '습식 데칼 수정';
+        document.getElementById('decalId').value = d.id;
+        document.getElementById('decalName').value = d.name;
+        refreshDecalSelectOptions(d.maker, d.location);
+        document.getElementById('decalQty').value = d.qty || 1;
+        document.getElementById('decalUsed').value = d.used || '미사용';
+        document.getElementById('decalLinkedKit').value = d.linkedKitId || '';
+        document.getElementById('decalMemo').value = d.memo || '';
+      } else {
+        document.getElementById('decalModalTitle').textContent = '습식 데칼 등록';
+        document.getElementById('decalId').value = '';
+      }
+      document.getElementById('decalModal').classList.add('open');
+    }
+
+    function saveDecal(e) {
+      e.preventDefault();
+      const id = document.getElementById('decalId').value;
+      const decalId = id || 'd_' + Date.now();
+      const linkedKitId = document.getElementById('decalLinkedKit').value || '';
+
+      const data = {
+        id: decalId,
+        name: document.getElementById('decalName').value.trim(),
+        maker: document.getElementById('decalMaker').value,
+        location: document.getElementById('decalLocation').value,
+        qty: Math.max(1, Number(document.getElementById('decalQty').value) || 1),
+        used: document.getElementById('decalUsed').value,
+        linkedKitId,
+        memo: document.getElementById('decalMemo').value.trim()
+      };
+
+      // 건프라 킷 쪽 linkedDecalIds 동기화
+      kits = kits.map(k => {
+        const curIds = k.linkedDecalIds || [];
+        if (k.id === linkedKitId) {
+          return { ...k, linkedDecalIds: curIds.includes(decalId) ? curIds : [...curIds, decalId] };
+        } else if (curIds.includes(decalId)) {
+          return { ...k, linkedDecalIds: curIds.filter(x => x !== decalId) };
+        }
+        return k;
+      });
+
+      if (id) decals = decals.map(d => d.id === id ? data : d);
+      else decals.unshift(data);
+
+      persistAll();
+      closeModal('decalModal');
+      renderDecals();
+      showToast(id ? '데칼 정보가 수정되었습니다.' : '새 데칼이 등록되었습니다.');
+    }
+
+    function deleteDecal(id) {
+      const target = decals.find(d => d.id === id);
+      if (!target) return;
+      openConfirm('데칼 삭제', `'${target.name}' 데칼을 삭제하시겠습니까?`, () => {
+        decals = decals.filter(d => d.id !== id);
+        kits = kits.map(k => ({
+          ...k,
+          linkedDecalIds: (k.linkedDecalIds || []).filter(x => x !== id)
+        }));
+        persistAll();
+        renderDecals();
+        showToast('데칼이 삭제되었습니다.');
+      });
+    }
+
+    /* ---------- 데칼 제조사(업체) 순서 이동 / 이름 수정 / 삭제 ---------- */
+    function openMakerModal() {
+      editingMakerIdx = null;
+      renderMakerList();
+      document.getElementById('makerModal').classList.add('open');
+    }
+
+    function renderMakerList() {
+      document.getElementById('makerList').innerHTML = makers.map((m, idx) => {
+        const cnt = decals.filter(d => d.maker === m).length;
+        const isEditing = editingMakerIdx === idx;
+        return `
+          <div class="manage-item">
+            <div class="manage-item-info">
+              <div class="manage-order-btns">
+                <button type="button" class="order-btn" onclick="moveMaker(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="위로 이동">▲</button>
+                <button type="button" class="order-btn" onclick="moveMaker(${idx}, 1)" ${idx === makers.length - 1 ? 'disabled' : ''} title="아래로 이동">▼</button>
+              </div>
+              ${isEditing ? `
+                <input type="text" id="editMakerInput_${idx}" value="${escapeHtml(m)}"
+                  style="padding:6px 10px; font-size:13px;"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditMaker(${idx});}else if(event.key==='Escape'){cancelEditMaker();}" />
+              ` : `
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <strong>${escapeHtml(m)}</strong> <span style="color:var(--muted);">(${cnt}종)</span>
+                </span>
+              `}
+            </div>
+            <div class="manage-actions">
+              ${isEditing ? `
+                <button type="button" class="btn-primary" style="padding:5px 10px; font-size:11.5px;" onclick="saveEditMaker(${idx})">저장</button>
+                <button type="button" class="btn-ghost" style="padding:5px 9px; font-size:11.5px;" onclick="cancelEditMaker()">취소</button>
+              ` : `
+                <button type="button" class="mini-btn" style="padding:4px 9px; font-size:11.5px;" onclick="startEditMaker(${idx})">수정</button>
+                <button type="button" class="btn-danger" style="padding:4px 9px; font-size:11.5px;" onclick="removeMaker(${idx})">삭제</button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (editingMakerIdx !== null) {
+        const inp = document.getElementById(`editMakerInput_${editingMakerIdx}`);
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      }
+    }
+
+    function moveMaker(idx, dir) {
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= makers.length) return;
+      const temp = makers[idx];
+      makers[idx] = makers[targetIdx];
+      makers[targetIdx] = temp;
+      if (editingMakerIdx === idx) editingMakerIdx = targetIdx;
+      else if (editingMakerIdx === targetIdx) editingMakerIdx = idx;
+      persistAll();
+      renderMakerList();
+      refreshDecalSelectOptions();
+      renderDecals();
+    }
+
+    function startEditMaker(idx) {
+      editingMakerIdx = idx;
+      renderMakerList();
+    }
+
+    function cancelEditMaker() {
+      editingMakerIdx = null;
+      renderMakerList();
+    }
+
+    function saveEditMaker(idx) {
+      const inp = document.getElementById(`editMakerInput_${idx}`);
+      if (!inp) return;
+      const newName = inp.value.trim();
+      const oldName = makers[idx];
+      if (!newName) {
+        showToast('업체명을 입력해 주세요.');
+        return;
+      }
+      if (newName === oldName) {
+        editingMakerIdx = null;
+        renderMakerList();
+        return;
+      }
+      if (makers.some((m, i) => i !== idx && m === newName)) {
+        showToast('이미 등록된 데칼 업체명입니다.');
+        return;
+      }
+
+      makers[idx] = newName;
+      decals = decals.map(d => d.maker === oldName ? { ...d, maker: newName } : d);
+      if (selectedMaker === oldName) selectedMaker = newName;
+
+      editingMakerIdx = null;
+      persistAll();
+      renderMakerList();
+      refreshDecalSelectOptions(newName, null);
+      renderDecals();
+      showToast(`'${oldName}' → '${newName}'(으)로 변경되었습니다.`);
+    }
+
+    function addMaker() {
+      const input = document.getElementById('newMakerInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (makers.includes(val)) {
+        showToast('이미 등록된 데칼 업체입니다.');
+        return;
+      }
+      makers.push(val);
+      persistAll();
+      input.value = '';
+      renderMakerList();
+      refreshDecalSelectOptions(val, null);
+      renderDecals();
+      showToast(`'${val}' 데칼 업체가 추가되었습니다.`);
+    }
+
+    function removeMaker(idx) {
+      if (makers.length <= 1) {
+        showToast('최소 1개 이상의 데칼 업체가 필요합니다.');
+        return;
+      }
+      const removed = makers[idx];
+      makers.splice(idx, 1);
+      editingMakerIdx = null;
+      if (selectedMaker === removed) selectedMaker = 'ALL';
+      persistAll();
+      renderMakerList();
+      refreshDecalSelectOptions();
+      renderDecals();
+      showToast(`'${removed}' 데칼 업체가 삭제되었습니다.`);
+    }
+
+    /* ---------- 보관위치 순서 이동 / 이름 수정 / 삭제 ---------- */
+    function openLocationModal() {
+      editingLocationIdx = null;
+      renderLocationList();
+      document.getElementById('locationModal').classList.add('open');
+    }
+
+    function renderLocationList() {
+      document.getElementById('locationList').innerHTML = locations.map((loc, idx) => {
+        const cnt = decals.filter(d => d.location === loc).length;
+        const isEditing = editingLocationIdx === idx;
+        return `
+          <div class="manage-item">
+            <div class="manage-item-info">
+              <div class="manage-order-btns">
+                <button type="button" class="order-btn" onclick="moveLocation(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="위로 이동">▲</button>
+                <button type="button" class="order-btn" onclick="moveLocation(${idx}, 1)" ${idx === locations.length - 1 ? 'disabled' : ''} title="아래로 이동">▼</button>
+              </div>
+              ${isEditing ? `
+                <input type="text" id="editLocInput_${idx}" value="${escapeHtml(loc)}"
+                  style="padding:6px 10px; font-size:13px;"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditLocation(${idx});}else if(event.key==='Escape'){cancelEditLocation();}" />
+              ` : `
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <strong>${escapeHtml(loc)}</strong> <span style="color:var(--muted);">(${cnt}종 보관중)</span>
+                </span>
+              `}
+            </div>
+            <div class="manage-actions">
+              ${isEditing ? `
+                <button type="button" class="btn-primary" style="padding:5px 10px; font-size:11.5px;" onclick="saveEditLocation(${idx})">저장</button>
+                <button type="button" class="btn-ghost" style="padding:5px 9px; font-size:11.5px;" onclick="cancelEditLocation()">취소</button>
+              ` : `
+                <button type="button" class="mini-btn" style="padding:4px 9px; font-size:11.5px;" onclick="startEditLocation(${idx})">수정</button>
+                <button type="button" class="btn-danger" style="padding:4px 9px; font-size:11.5px;" onclick="removeLocation(${idx})">삭제</button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (editingLocationIdx !== null) {
+        const inp = document.getElementById(`editLocInput_${editingLocationIdx}`);
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      }
+    }
+
+    function moveLocation(idx, dir) {
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= locations.length) return;
+      const temp = locations[idx];
+      locations[idx] = locations[targetIdx];
+      locations[targetIdx] = temp;
+      if (editingLocationIdx === idx) editingLocationIdx = targetIdx;
+      else if (editingLocationIdx === targetIdx) editingLocationIdx = idx;
+      persistAll();
+      renderLocationList();
+      refreshDecalSelectOptions();
+      renderDecals();
+    }
+
+    function startEditLocation(idx) {
+      editingLocationIdx = idx;
+      renderLocationList();
+    }
+
+    function cancelEditLocation() {
+      editingLocationIdx = null;
+      renderLocationList();
+    }
+
+    function saveEditLocation(idx) {
+      const inp = document.getElementById(`editLocInput_${idx}`);
+      if (!inp) return;
+      const newName = inp.value.trim();
+      const oldName = locations[idx];
+      if (!newName) {
+        showToast('보관위치 이름을 입력해 주세요.');
+        return;
+      }
+      if (newName === oldName) {
+        editingLocationIdx = null;
+        renderLocationList();
+        return;
+      }
+      if (locations.some((loc, i) => i !== idx && loc === newName)) {
+        showToast('이미 등록된 보관위치입니다.');
+        return;
+      }
+
+      locations[idx] = newName;
+      // 기존에 해당 보관위치를 사용하던 데칼 항목들도 새 위치명으로 일괄 반영
+      decals = decals.map(d => d.location === oldName ? { ...d, location: newName } : d);
+      if (selectedLocation === oldName) selectedLocation = newName;
+
+      editingLocationIdx = null;
+      persistAll();
+      renderLocationList();
+      refreshDecalSelectOptions(null, newName);
+      renderDecals();
+      showToast(`'${oldName}' → '${newName}'(으)로 변경되었습니다.`);
+    }
+
+    function addLocation() {
+      const input = document.getElementById('newLocInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (locations.includes(val)) {
+        showToast('이미 등록된 보관위치입니다.');
+        return;
+      }
+      locations.push(val);
+      persistAll();
+      input.value = '';
+      renderLocationList();
+      refreshDecalSelectOptions(null, val);
+      renderDecals();
+      showToast(`'${val}' 보관위치가 추가되었습니다.`);
+    }
+
+    function removeLocation(idx) {
+      if (locations.length <= 1) {
+        showToast('최소 1개 이상의 보관위치가 필요합니다.');
+        return;
+      }
+      const removed = locations[idx];
+      locations.splice(idx, 1);
+      editingLocationIdx = null;
+      if (selectedLocation === removed) selectedLocation = 'ALL';
+      persistAll();
+      renderLocationList();
+      refreshDecalSelectOptions();
+      renderDecals();
+      showToast(`'${removed}' 보관위치가 삭제되었습니다.`);
+    }
+
+    /* ---------- 건프라 등급 & 박스아트 배경색 관리 ---------- */
+    function renderGradeColorSwatches(containerId, activeVal, onSelectFnName) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      const isCustom = String(activeVal || '').startsWith('#');
+      const customHex = isCustom ? activeVal : (GRADE_COLOR_PRESETS.find(p => p.id === activeVal)?.c2 || '#0d9488');
+      wrap.innerHTML = GRADE_COLOR_PRESETS.map(p => {
+        const selected = !isCustom && activeVal === p.id;
+        return `<button type="button" title="${p.label}" onclick="${onSelectFnName}('${p.id}')"
+          style="width:22px; height:22px; border-radius:50%; background:linear-gradient(135deg, ${p.c1}, ${p.c2}); border:2px solid ${selected ? '#ffffff' : p.accent}; box-shadow:${selected ? '0 0 0 2px #38bdf8' : 'none'}; padding:0;"></button>`;
+      }).join('') + `
+        <label title="직접 색상 선택" style="display:inline-flex; align-items:center; gap:4px; margin:0; cursor:pointer; font-size:11px; color:var(--muted);">
+          <input type="color" value="${customHex}" onchange="${onSelectFnName}(this.value)"
+            style="width:24px; height:24px; padding:0; border:1px solid var(--border); border-radius:6px; background:transparent; cursor:pointer;" />
+          <span>직접선택</span>
+        </label>
+      `;
+    }
+
+    function selectNewGradeColor(val) {
+      selectedNewGradePreset = val;
+      renderGradeColorSwatches('newGradeColorSwatches', selectedNewGradePreset, 'selectNewGradeColor');
+    }
+
+    function selectEditGradeColor(val) {
+      editingGradePreset = val;
+      renderGradeColorSwatches('editGradeColorSwatches', editingGradePreset, 'selectEditGradeColor');
+    }
+
+    function openGradeModal() {
+      editingGradeIdx = null;
+      selectedNewGradePreset = 'teal';
+      renderGradeColorSwatches('newGradeColorSwatches', selectedNewGradePreset, 'selectNewGradeColor');
+      renderGradeList();
+      document.getElementById('gradeModal').classList.add('open');
+    }
+
+    function renderGradeList() {
+      document.getElementById('gradeList').innerHTML = grades.map((g, idx) => {
+        const cnt = kits.filter(k => k.grade === g).length;
+        const isEditing = editingGradeIdx === idx;
+        const col = resolveGradeColorSetting(g);
+        return `
+          <div class="manage-item" style="flex-direction:column; align-items:stretch; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="manage-item-info">
+                <div class="manage-order-btns">
+                  <button type="button" class="order-btn" onclick="moveGrade(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="위로 이동">▲</button>
+                  <button type="button" class="order-btn" onclick="moveGrade(${idx}, 1)" ${idx === grades.length - 1 ? 'disabled' : ''} title="아래로 이동">▼</button>
+                </div>
+                ${isEditing ? `
+                  <input type="text" id="editGradeInput_${idx}" value="${escapeHtml(g)}"
+                    style="padding:6px 10px; font-size:13px;"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditGrade(${idx});}else if(event.key==='Escape'){cancelEditGrade();}" />
+                ` : `
+                  <span style="display:inline-flex; align-items:center; gap:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    <span style="width:16px; height:16px; border-radius:4px; background:linear-gradient(135deg, ${col.c1}, ${col.c2}); border:1px solid ${col.accent}; flex-shrink:0;" title="박스아트 배경색"></span>
+                    <span class="grade-chip-inline" style="${getGradeBadgeStyle(g)}">${escapeHtml(g)}</span>
+                    <span style="color:var(--muted);">(${cnt}개 보유)</span>
+                  </span>
+                `}
+              </div>
+              <div class="manage-actions">
+                ${isEditing ? `
+                  <button type="button" class="btn-primary" style="padding:5px 10px; font-size:11.5px;" onclick="saveEditGrade(${idx})">저장</button>
+                  <button type="button" class="btn-ghost" style="padding:5px 9px; font-size:11.5px;" onclick="cancelEditGrade()">취소</button>
+                ` : `
+                  <button type="button" class="mini-btn" style="padding:4px 9px; font-size:11.5px;" onclick="startEditGrade(${idx})">수정</button>
+                  <button type="button" class="btn-danger" style="padding:4px 9px; font-size:11.5px;" onclick="removeGrade(${idx})">삭제</button>
+                `}
+              </div>
+            </div>
+            ${isEditing ? `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding-top:6px; border-top:1px dashed var(--border);">
+                <span style="font-size:11px; color:var(--muted);">박스아트 배경색:</span>
+                <div id="editGradeColorSwatches" style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;"></div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      if (editingGradeIdx !== null) {
+        renderGradeColorSwatches('editGradeColorSwatches', editingGradePreset, 'selectEditGradeColor');
+        const inp = document.getElementById(`editGradeInput_${editingGradeIdx}`);
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
+      }
+    }
+
+    function moveGrade(idx, dir) {
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= grades.length) return;
+      const temp = grades[idx];
+      grades[idx] = grades[targetIdx];
+      grades[targetIdx] = temp;
+      if (editingGradeIdx === idx) editingGradeIdx = targetIdx;
+      else if (editingGradeIdx === targetIdx) editingGradeIdx = idx;
+      persistAll();
+      renderGradeList();
+      refreshKitGradeOptions();
+      renderHangar();
+      if (currentView === 'yearly') renderYearly();
+    }
+
+    function startEditGrade(idx) {
+      editingGradeIdx = idx;
+      const curCol = resolveGradeColorSetting(grades[idx]);
+      editingGradePreset = curCol.presetId === 'custom' ? curCol.customHex : curCol.presetId;
+      renderGradeList();
+    }
+
+    function cancelEditGrade() {
+      editingGradeIdx = null;
+      renderGradeList();
+    }
+
+    function saveEditGrade(idx) {
+      const inp = document.getElementById(`editGradeInput_${idx}`);
+      if (!inp) return;
+      const newName = inp.value.trim();
+      const oldName = grades[idx];
+      if (!newName) {
+        showToast('등급명을 입력해 주세요.');
+        return;
+      }
+      if (grades.some((g, i) => i !== idx && g === newName)) {
+        showToast('이미 등록된 등급명입니다.');
+        return;
+      }
+
+      grades[idx] = newName;
+      if (newName !== oldName) {
+        delete gradeColors[oldName];
+        kits = kits.map(k => k.grade === oldName ? { ...k, grade: newName } : k);
+        if (selectedGrade === oldName) selectedGrade = newName;
+        if (selectedYearGrade === oldName) selectedYearGrade = newName;
+      }
+      gradeColors[newName] = editingGradePreset;
+
+      editingGradeIdx = null;
+      persistAll();
+      renderGradeList();
+      refreshKitGradeOptions(newName);
+      renderHangar();
+      if (currentView === 'yearly') renderYearly();
+      showToast(newName === oldName
+        ? `'${newName}' 등급 색상이 변경되었습니다.`
+        : `'${oldName}' → '${newName}'(으)로 변경되었습니다.`);
+    }
+
+    function addGrade() {
+      const input = document.getElementById('newGradeInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (grades.includes(val)) {
+        showToast('이미 등록된 등급입니다.');
+        return;
+      }
+      grades.push(val);
+      gradeColors[val] = selectedNewGradePreset;
+      persistAll();
+      input.value = '';
+      renderGradeList();
+      refreshKitGradeOptions(val);
+      renderHangar();
+      if (currentView === 'yearly') renderYearly();
+      showToast(`'${val}' 등급이 추가되었습니다.`);
+    }
+
+    function removeGrade(idx) {
+      if (grades.length <= 1) {
+        showToast('최소 1개 이상의 등급이 필요합니다.');
+        return;
+      }
+      const removed = grades[idx];
+      grades.splice(idx, 1);
+      delete gradeColors[removed];
+      editingGradeIdx = null;
+      if (selectedGrade === removed) selectedGrade = 'ALL';
+      if (selectedYearGrade === removed) selectedYearGrade = 'ALL';
+      persistAll();
+      renderGradeList();
+      refreshKitGradeOptions();
+      renderHangar();
+      if (currentView === 'yearly') renderYearly();
+      showToast(`'${removed}' 등급이 삭제되었습니다.`);
+    }
+
+    // ==================== 백업 / 복원 / PC용 HTML 저장 ====================
+    function exportBackup() {
+      const payload = { version: 8, exportedAt: new Date().toISOString(), kits, decals, grades, gradeColors, makers, locations };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gunpla-tower-backup-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON 백업 파일이 다운로드되었습니다.');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.kits)) {
+            kits = parsed.kits;
+            if (Array.isArray(parsed.decals)) decals = parsed.decals;
+            if (Array.isArray(parsed.grades) && parsed.grades.length) grades = parsed.grades;
+            if (parsed.gradeColors && typeof parsed.gradeColors === 'object') gradeColors = parsed.gradeColors;
+            if (Array.isArray(parsed.makers) && parsed.makers.length) makers = parsed.makers;
+            if (Array.isArray(parsed.locations) && parsed.locations.length) locations = parsed.locations;
+            persistAll();
+            renderHangar();
+            renderDecals();
+            renderYearly();
+            showToast('백업 데이터를 성공적으로 복원했습니다.');
+          } else {
+            showToast('올바른 백업 파일 형식이 아닙니다.');
+          }
+        } catch (err) {
+          showToast('백업 파일을 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function downloadStandaloneHtml() {
+      const embeddedEl = document.getElementById('embedded-data');
+      const previousContent = embeddedEl.textContent;
+      embeddedEl.textContent = JSON.stringify({
+        savedAt: Date.now(),
+        kits,
+        decals,
+        grades,
+        gradeColors,
+        makers,
+        locations,
+        pinHash: localPinHash,
+        cloudConfig
+      });
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      embeddedEl.textContent = previousContent;
+
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `GUNPLA_TOWER_${new Date().toISOString().split('T')[0]}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('현재 데이터가 포함된 HTML 파일이 저장되었습니다.');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const embeddedRaw = document.getElementById('embedded-data')?.textContent;
+        const embedded = embeddedRaw ? JSON.parse(embeddedRaw) : null;
+        const hasLocal = Boolean(window.localStorage.getItem('gt_kits_v1'));
+        if (embedded) {
+          if (embedded.pinHash && !localPinHash) {
+            localPinHash = embedded.pinHash;
+            try { window.localStorage.setItem('gt_pin_hash_v1', localPinHash); } catch (e) {}
+          }
+          if (embedded.cloudConfig && embedded.cloudConfig.url && !isCloudConfigured()) {
+            cloudConfig = { authMode: 'public', ...embedded.cloudConfig };
+            try { window.localStorage.setItem('gt_cloud_cfg_v1', JSON.stringify(cloudConfig)); } catch (e) {}
+          }
+          if (Array.isArray(embedded.kits) && !hasLocal) {
+            kits = embedded.kits;
+            decals = embedded.decals || decals;
+            grades = embedded.grades || grades;
+            gradeColors = embedded.gradeColors || gradeColors;
+            makers = embedded.makers || makers;
+            locations = embedded.locations || locations;
+            persistAll();
+          }
+        }
+      } catch (e) {}
+
+      evaluateSecurityGate();
+      renderHangar();
+      renderDecals();
+      renderYearly();
+
+      if (isCloudConfigured()) {
+        syncFromCloud(false);
+        setInterval(() => {
+          if (document.visibilityState === 'visible') {
+            syncFromCloud(false);
+          }
+        }, 15000);
+      } else {
+        updateSyncBadge('local', localPinHash ? '🔒 PIN 잠금 활성' : '☁️ 로컬 모드');
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['kitModal', 'detailModal', 'decalModal', 'gradeModal', 'makerModal', 'locationModal', 'confirmModal', 'mobileMenuModal', 'cloudSyncModal'].forEach(closeModal);
+      }
+    });
+  </script>
+</body>
+</html>
